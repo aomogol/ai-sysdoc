@@ -17,6 +17,9 @@ Linux'ta çöken programları ve başarısız systemd servislerini yakalayıp, t
 systemctl --user enable --now ai-sysdoc-watch.service
 ```
 
+## Güvenlik
+`MODE=readonly` (varsayılan) ajanı kendi izin sistemiyle kısıtlar: Claude Code dosya düzenleyemez ve listede olmayan her komut için onay ister, Codex read-only sandbox içinde çalışır. `MODE=assist` düzenlemeye izin verir ama her adım yine onay ister.
+
 ## Kullanım
 ```bash
 ai-sysdoc crash <pid>      # bir core dump'ı incele

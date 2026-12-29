@@ -10,6 +10,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 - 2026-12-29: Geçici prompt dosyası (/tmp/ai-sysdoc.*.md) artık okunur okunmaz siliniyor; hata durumlarında da temizleniyor.
 
 ### Added
+- 2026-12-29: Salt okunur mod ajan izin sistemleriyle zorlanıyor (claude manual + allowedTools/disallowedTools, codex read-only sandbox, opencode edit=deny). Kullanıcının auto/bypass ayarı ezilir.
 - 2026-12-29: SI_USER kodlu SEGV/BUS/ILL/FPE çökmeleri bildirimde ve prompt içinde "elle gönderilmiş sinyal" olarak etiketleniyor (ABRT hariç).
 - 2026-12-29: İlk manuel test: kurulum, crash context, maskeleme ve unit bağlamı çalıştı.
 - 2026-12-29: Proje iskeleti, CLI taslağı, watcher servisi, skill, PKGBUILD, plan/todo/handoff dosyaları.
