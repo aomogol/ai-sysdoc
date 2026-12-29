@@ -21,6 +21,8 @@ watch_coredumps() {
     [[ $line =~ ^Process\ ([0-9]+)\ \((.+)\)\ of\ user\ [0-9]+\ dumped\ core ]] || continue
     local pid=${BASH_REMATCH[1]} name=${BASH_REMATCH[2]}
     [[ -f $MUTE_FILE ]] && grep -qxF "$name" "$MUTE_FILE" && continue
+    is_manual_signal "$(coredumpctl info "$pid" --no-pager 2>/dev/null | head -n 20)" \
+      && name+=" (elle gönderilmiş sinyal)"
     notify_crash "$pid" "$name" &
   done
 }
