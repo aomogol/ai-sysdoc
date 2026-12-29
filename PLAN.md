@@ -31,7 +31,7 @@ Omarchy'nin crash-diagnosis özelliğini her Linux dağıtımına, her ajana ta�
 | Olay başına geçici dosyalar (7 gün sonra silinir) | `~/.local/state/ai-sysdoc/work/scratch/<tarih-pid>/` |
 | Prompt dosyası | `/tmp/ai-sysdoc.*.md`, okunur okunmaz silinir |
 
-`$HOME` altına dosya yazılmaz. Servis `WorkingDirectory=%S/ai-sysdoc` ile çalışır.
+`$HOME` altına dosya yazılmaz. Servis dosyasında `StateDirectory=` kullanılmaz: `~/.config/ai-sysdoc` varken systemd `~/.local/state/ai-sysdoc` yolunu ona sembolik link yapıyor. Çalışma klasörünü `run_agent` kendisi oluşturur.
 
 ## Terminal seçimi
 Öncelik: config `TERMINAL` > `xdg-terminal-exec` > KDE `kdeglobals TerminalApplication` (yoksa konsole) > GNOME gsettings > yedek liste.

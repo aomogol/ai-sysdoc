@@ -36,6 +36,9 @@ detect_terminal() {
 # Ajan çalışma alanı: $HOME'u kirletmemek için sabit, tek bir klasör (XDG state).
 WORK_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ai-sysdoc/work"
 prepare_workdir() {
+  local base="${WORK_DIR%/work}"
+  # Eski sürümün (systemd StateDirectory) bıraktığı ~/.config yönlendirmesini kaldır
+  [[ -L $base ]] && rm -f "$base"
   mkdir -p -m 700 "$WORK_DIR/scratch"
   # 7 günden eski geçici çalışma dosyalarını temizle
   find "$WORK_DIR/scratch" -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf {} + 2>/dev/null || true
