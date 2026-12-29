@@ -1,0 +1,24 @@
+# Maintainer: Ahmet Önder Moğol
+pkgname=ai-sysdoc-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="AI destekli Linux crash ve servis hatası teşhisi"
+arch=('any')
+url="https://github.com/ai-sysdoc/ai-sysdoc"
+license=('MIT')
+depends=('bash' 'systemd' 'libnotify')
+optdepends=('gdb: backtrace' 'debuginfod: sembol bilgisi' 'claude-code' 'codex' 'opencode' 'ollama')
+makedepends=('git')
+provides=('ai-sysdoc'); conflicts=('ai-sysdoc')
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+package() {
+  cd ai-sysdoc
+  install -Dm755 bin/ai-sysdoc "$pkgdir/usr/bin/ai-sysdoc"
+  install -Dm644 -t "$pkgdir/usr/lib/ai-sysdoc" lib/*.sh
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/user" systemd/*.service
+  sed -i 's#%h/.local/bin#/usr/bin#' "$pkgdir/usr/lib/systemd/user/ai-sysdoc-watch.service"
+  install -Dm644 skills/sysdoc-diagnose/SKILL.md "$pkgdir/usr/share/ai-sysdoc/skills/sysdoc-diagnose/SKILL.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

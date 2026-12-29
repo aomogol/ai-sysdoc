@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# ai-sysdoc - AI destekli Linux hata teşhisi
+set -euo pipefail
+VERSION="0.1.0-dev"
+SELF="$(readlink -f "$0")"
+LIB_DIR="${AI_SYSDOC_LIB:-$(dirname "$SELF")/../lib}"
+[[ -d $LIB_DIR ]] || LIB_DIR=/usr/lib/ai-sysdoc
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ai-sysdoc/config"
+AGENT=claude; TERMINAL=auto; MODE=readonly
+# shellcheck disable=SC1090
+[[ -f $CONFIG ]] && source "$CONFIG"
+source "$LIB_DIR/context.sh"; source "$LIB_DIR/agent.sh"; source "$LIB_DIR/notify.sh"
+
+usage() { cat <<U
+ai-sysdoc $VERSION
+Kullanım: ai-sysdoc <komut> [arg]
+  crash <pid>     Core dump'ı ajana incelet
+  unit <servis>   Başarısız systemd servisini incelet
+  context <pid>   Sadece toplanan bağlamı yazdır
+  watch           Coredump izleyicisini çalıştır (servis tarafından)
+  config          Etkin yapılandırmayı göster
+  version
+U
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  crash)   [[ -n ${1:-} ]] || { usage; exit 1; }; run_agent "$(collect_crash "$1" | redact)" ;;
+  unit)    [[ -n ${1:-} ]] || { usage; exit 1; }; run_agent "$(collect_unit "$1" | redact)" ;;
+  context) [[ -n ${1:-} ]] || { usage; exit 1; }; collect_crash "$1" | redact ;;
+  watch)   watch_coredumps ;;
+  config)  echo "AGENT=$AGENT TERMINAL=$TERMINAL MODE=$MODE CONFIG=$CONFIG" ;;
+  version) echo "$VERSION" ;;
+  *) usage ;;
+esac

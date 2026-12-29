@@ -1,0 +1,9 @@
+# Kullanım: bir servise drop-in ile ekleyin:
+#   [Unit]
+#   OnFailure=ai-sysdoc-unit@%n.service
+[Unit]
+Description=ai-sysdoc: %i başarısız oldu
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send -a ai-sysdoc -u critical "Servis başarısız: %i" "İncelemek için: ai-sysdoc unit %i"

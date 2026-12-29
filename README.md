@@ -1,0 +1,29 @@
+# ai-sysdoc
+
+Linux'ta çöken programları ve başarısız systemd servislerini yakalayıp, tek tıkla seçtiğiniz AI ajanına (Claude Code, Codex, OpenCode, Ollama) teşhis ettiren, dağıtım bağımsız araç.
+
+> Durum: erken geliştirme (v0.1.0-dev)
+
+## Özellikler (hedef)
+- `systemd-coredump` ve başarısız servis izleme
+- Masaüstü bildirimi + "Ajanla incele" butonu
+- Ajan bağımsız: claude, codex, opencode, ollama
+- Bağlam toplama: coredumpctl, gdb backtrace, journalctl, paket sürümleri
+- Gizli bilgi maskeleme, varsayılan salt okunur mod
+
+## Kurulum (geliştirme)
+```bash
+./install.sh
+systemctl --user enable --now ai-sysdoc-watch.service
+```
+
+## Kullanım
+```bash
+ai-sysdoc crash <pid>      # bir core dump'ı incele
+ai-sysdoc unit <servis>    # başarısız servisi incele
+ai-sysdoc context <pid>    # sadece bağlamı yazdır
+ai-sysdoc config           # yapılandırmayı göster
+```
+
+## Lisans
+MIT
