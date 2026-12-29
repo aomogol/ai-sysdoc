@@ -15,16 +15,22 @@ detect_terminal() {
 }
 
 run_agent() {
-  local f; f=$(mktemp --suffix=.md /tmp/ai-sysdoc.XXXXXX)
-  build_prompt "$1" >"$f"
-  local cmd
+  local run
   case "$AGENT" in
-    claude)   cmd="claude \"\$(cat '$f')\"" ;;
-    codex)    cmd="codex \"\$(cat '$f')\"" ;;
-    opencode) cmd="opencode run \"\$(cat '$f')\"" ;;
-    ollama)   cmd="ollama run ${OLLAMA_MODEL:-qwen2.5-coder} < '$f'; read -rp 'Enter...'" ;;
+    claude)   run='claude "$p"' ;;
+    codex)    run='codex "$p"' ;;
+    opencode) run='opencode run "$p"' ;;
+    ollama)   run="ollama run ${OLLAMA_MODEL:-qwen2.5-coder} \"\$p\"; read -rp 'Enter...'" ;;
     *) echo "Bilinmeyen ajan: $AGENT" >&2; return 1 ;;
   esac
+  local f; f=$(mktemp --suffix=.md /tmp/ai-sysdoc.XXXXXX)
+  build_prompt "$1" >"$f"
+  # Prompt okunur okunmaz dosya silinir; ajan ne kadar açık kalırsa kalsın /tmp'de iz kalmaz.
+  local cmd="p=\$(cat '$f'); rm -f '$f'; $run"
   if [[ -t 1 ]]; then bash -c "$cmd"
-  else local term; term=$(detect_terminal); "$term" -e bash -c "$cmd"; fi
+  else
+    local term; term=$(detect_terminal)
+    if [[ -z $term ]]; then echo "Terminal bulunamadı" >&2; rm -f "$f"; return 1; fi
+    "$term" -e bash -c "$cmd" || { rm -f "$f"; return 1; }
+  fi
 }
