@@ -14,5 +14,6 @@ description: Linux core dump, başarısız systemd servisi veya sistem hatası b
 7. Sonda sor: "Bu program için bildirimleri susturmak ister misin?" (`~/.config/ai-sysdoc/mute`).
 
 ## Kurallar
+- Geçici dosyaları yalnızca prompt içinde verilen scratch klasörüne yaz; $HOME altına dosya bırakma.
 - Onay almadan dosya değiştirme, paket kurma/kaldırma, sudo çalıştırma.
 - Maskelenmiş verileri geri çözmeye çalışma.

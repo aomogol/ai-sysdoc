@@ -3,6 +3,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 
 ## [Unreleased]
 ### Fixed
+- 2026-12-29: Terminal artık masaüstü varsayılanından seçiliyor (KDE: konsole); ajan $HOME yerine ~/.local/state/ai-sysdoc/work içinde çalışıyor.
 - 2026-12-29: Aynı çökme için çift bildirim giderildi; ajan servis dışında (systemd-run) başlatılıyor.
 - 2026-12-29: Geçici prompt dosyası (/tmp/ai-sysdoc.*.md) artık okunur okunmaz siliniyor; hata durumlarında da temizleniyor.
 
