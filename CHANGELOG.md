@@ -3,6 +3,9 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 
 ## [Unreleased]
 ### Added
+- 2026-12-30: AUR paketi yayında: `ai-sysdoc-git` (https://aur.archlinux.org/packages/ai-sysdoc-git). Kurulum mesajı İngilizce.
+
+### Added
 - 2026-12-30: AUR PKGBUILD: `pkgver()` sürümü git etiketinden üretir (`0.1.0.r2.gaf13327`), `check()` maskeleme testlerini çalıştırır, kurulum sonrası kullanıcı adımlarını gösterir.
 
 ### Fixed

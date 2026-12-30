@@ -13,7 +13,16 @@ Linux'ta çöken programları ve başarısız systemd servislerini yakalayıp, t
 - Bağlam toplama: coredumpctl, gdb backtrace, journalctl, paket sürümleri
 - Gizli bilgi maskeleme, varsayılan salt okunur mod
 
-## Kurulum (geliştirme)
+## Kurulum
+
+Arch Linux / CachyOS (AUR):
+```bash
+yay -S ai-sysdoc-git        # veya paru -S ai-sysdoc-git
+systemctl --user enable --now ai-sysdoc-watch.service
+ai-sysdoc doctor
+```
+
+Geliştirme (kaynaktan):
 ```bash
 ./install.sh
 systemctl --user enable --now ai-sysdoc-watch.service
