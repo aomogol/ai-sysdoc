@@ -1,9 +1,10 @@
-# Kullanım: bir servise drop-in ile ekleyin:
-#   [Unit]
-#   OnFailure=ai-sysdoc-unit@%n.service
+# Başarısız bir servis için OnFailure= işleyicisi. %i = başarısız servisin adı (kaçışsız; %I "-" işaretini "/" yapar).
+# Etkinleştirme: ai-sysdoc onfailure enable  (tüm kullanıcı servislerine drop-in ekler)
 [Unit]
 Description=ai-sysdoc: %i başarısız oldu
+CollectMode=inactive-or-failed
 
 [Service]
-Type=oneshot
-ExecStart=/usr/bin/notify-send -a ai-sysdoc -u critical "Servis başarısız: %i" "İncelemek için: ai-sysdoc unit %i"
+# exec: bildirim tıklanana kadar açık kalır; oneshot olsaydı 90 sn sonra zaman aşımına uğrardı
+Type=exec
+ExecStart=%h/.local/bin/ai-sysdoc unit-failed %i

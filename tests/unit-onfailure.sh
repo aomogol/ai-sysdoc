@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# OnFailure yakalamasının saf mantığını test eder: drop-in içeriği, yok sayma, bekleme süresi,
+# shellcheck disable=SC2034  # rc/out/s, ok() içindeki eval ile okunuyor
+# sistem kapsamı güvenlik kontrolü. systemd'ye dokunmaz, bildirim göstermez.
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd); X=$(mktemp -d); trap 'rm -rf "$X"' EXIT; fail=0
+ok() { if eval "$2"; then echo "OK   $1"; else echo "FAIL $1"; fail=1; fi; }
+export XDG_RUNTIME_DIR=$X/run XDG_CONFIG_HOME=$X/cfg; mkdir -p "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME/ai-sysdoc"
+MUTE_FILE=$XDG_CONFIG_HOME/ai-sysdoc/mute; SELF=$ROOT/bin/ai-sysdoc
+# shellcheck source=lib/unit.sh
+source "$ROOT/lib/unit.sh"
+notified=""; notify_unit() { notified+="$1|$2;"; }   # bildirim yerine kayıt
+
+d=$(dropin_content); n=$(noloop_content)
+ok "drop-in tüm servislere OnFailure ekliyor" '[[ $d == *"OnFailure=ai-sysdoc-unit@%n.service"* ]]'
+ok "işleyici drop-in OnFailure listesini sıfırlıyor" '[[ $n == *$'"'"'\nOnFailure=\n'"'"'* || $n == *"OnFailure=" ]]'
+ok "işleyici birimi kaçışsız %i kullanıyor (%I '-' işaretini '/' yapar)" 'grep -q "unit-failed %i$" "$ROOT/systemd/ai-sysdoc-unit@.service"'
+ok "işleyici Type=exec (oneshot 90 sn zaman aşımına uğrar)" 'grep -q "^Type=exec$" "$ROOT/systemd/ai-sysdoc-unit@.service"'
+
+unit_failed "ai-sysdoc-watch.service"
+ok "ai-sysdoc'un kendi birimleri yok sayılıyor" '[[ -z $notified ]]'
+echo "gürültülü.service" >"$MUTE_FILE"; unit_failed "gürültülü.service"
+ok "susturulan servis bildirim üretmiyor" '[[ -z $notified ]]'
+unit_failed "foo.service"
+ok "ilk başarısızlık bildiriliyor" '[[ $notified == "foo.service|user;" ]]'
+unit_failed "foo.service"
+ok "bekleme süresi içinde ikinci bildirim yok" '[[ $notified == "foo.service|user;" ]]'
+unit_failed "bar.service"
+ok "başka servis bekleme süresinden etkilenmiyor" '[[ $notified == "foo.service|user;bar.service|user;" ]]'
+echo $(( $(date +%s) - 601 )) >"$XDG_RUNTIME_DIR/ai-sysdoc/unit-stamps/foo.service"; unit_failed "foo.service"
+ok "bekleme süresi dolunca yeniden bildiriliyor" '[[ $notified == *"bar.service|user;foo.service|user;" ]]'
+unit_failed 'app-geoclue\x2ddemo\x2dagent@autostart.service'
+ok "kaçışlı ad (\\x2d) ve @ içeren servis adı işleniyor" '[[ $notified == *"geoclue"* ]]'
+
+# Sistem kapsamı: kullanıcıya ait betik root olarak çalıştırılmamalı
+system_bin_safe() { return 1; }
+out=$(run_onfailure enable --system 2>&1); rc=$?
+ok "paketsiz kurulumda sistem kapsamı reddediliyor" '[[ $rc -ne 0 && $out == *"paketle kurulmuş olmalı"* ]]'
+out=$(run_onfailure enable --system 2>&1 --yes); ok "--yes ile bile reddediliyor" '[[ $out == *"paketle kurulmuş olmalı"* ]]'
+s=$(onfailure_system_script enable)
+ok "sistem işleyicisi /usr/bin/ai-sysdoc çalıştırıyor" '[[ $s == *"ExecStart=/usr/bin/ai-sysdoc unit-failed %i"* ]]'
+ok "sistem betiği kendisi sudo çağırmıyor" '[[ $s != *sudo* ]]'
+exit $fail

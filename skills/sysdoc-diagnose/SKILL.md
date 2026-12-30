@@ -13,6 +13,13 @@ description: Linux core dump, başarısız systemd servisi veya sistem hatası b
 6. Upstream'e raporlanmaya değerse bug raporu taslağı yaz.
 7. Sonda sor: "Bu program için bildirimleri susturmak ister misin?" (`~/.config/ai-sysdoc/mute`).
 
+## Başarısız servis bağlamı ("## Failed unit")
+1. `Result` ve `ExecMainStatus` ile başarısızlık türünü belirle: exit-code, signal, timeout, start-limit-hit, oom-kill.
+2. "Journal (last invocation)" bölümündeki son hata satırını kök neden adayı olarak al; "Journal (unit)" bölümünde yeniden başlatma döngüsüne bak.
+3. Birim dosyasını (ExecStart, Environment, bağımlılıklar, drop-in'ler) hata satırıyla karşılaştır.
+4. start-limit-hit ise asıl hata daha önceki çalıştırmalardadır: `journalctl --user -u <servis> -n 200` ile geriye bak.
+5. Çözüm önerisinde `systemctl --user reset-failed <servis>` ve yeniden başlatma adımını belirt, ama çalıştırma.
+
 ## Kurallar
 - Geçici dosyaları yalnızca prompt içinde verilen scratch klasörüne yaz; $HOME altına dosya bırakma.
 - Onay almadan dosya değiştirme, paket kurma/kaldırma, sudo çalıştırma.

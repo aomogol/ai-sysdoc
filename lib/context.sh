@@ -4,7 +4,9 @@
 is_manual_signal() {
   grep -qE 'Signal: .*\((SEGV|BUS|ILL|FPE)\).*si_code: SI_USER' <<<"$1"
 }
-collect_crash() {
+# Alt kabuk: tek bir komutun hata kodu (set -e) toplamayı yarıda kesmesin
+collect_crash() (
+  set +e +o pipefail
   local pid=$1
   echo "## Crash context (PID $pid)"
   echo "### System"; uname -a; [[ -f /etc/os-release ]] && grep PRETTY_NAME /etc/os-release
@@ -30,15 +32,8 @@ collect_crash() {
   echo "### Recent updates"
   if [[ -f /var/log/pacman.log ]]; then grep -E 'upgraded|installed' /var/log/pacman.log | tail -n 30
   elif [[ -f /var/log/dpkg.log ]]; then grep -E ' (upgrade|install) ' /var/log/dpkg.log | tail -n 30; fi
-}
+)
 
-collect_unit() {
-  local unit=$1
-  echo "## Failed unit: $unit"
-  systemctl status "$unit" --no-pager 2>&1 | head -n 50 || true
-  systemctl --user status "$unit" --no-pager 2>&1 | head -n 50 || true
-  echo "### Journal"; journalctl -u "$unit" -n 150 --no-pager 2>&1 || true
-}
 
 # Ajana gitmeden önce kişisel ve ağ bilgilerini maskeler.
 # Teşhisi bozmamak için:

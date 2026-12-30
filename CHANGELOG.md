@@ -3,6 +3,12 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 
 ## [Unreleased]
 ### Added
+- 2026-12-30: Başarısız servis yakalama: `ai-sysdoc onfailure enable` tüm kullanıcı servislerine `OnFailure=` ekler. Servis başarısız olunca bildirim, tıklanınca durum + birim dosyası + son çalıştırma günlüğüyle ajan açılır. 10 dk bekleme süresi, mute listesi, `unit-context` komutu. Sistem servisleri `--system` ile, yalnızca root’a ait paketli kurulumda.
+
+### Fixed
+- 2026-12-30: Başarısız servis bağlamı `systemctl status` hata kodu yüzünden yarıda kesiliyordu; bağlam toplayıcılar artık `set -e` kuralından bağımsız.
+
+### Added
 - 2026-12-30: AUR paketi yayında: `ai-sysdoc-git` (https://aur.archlinux.org/packages/ai-sysdoc-git). Kurulum mesajı İngilizce.
 
 ### Added

@@ -118,6 +118,9 @@ run_doctor() {
     [[ -e $s/sysdoc-diagnose/SKILL.md ]] && _ok "skill: $s/sysdoc-diagnose" || _warn "skill bağlantısı yok: $s/sysdoc-diagnose"
   done
   [[ -L ${WORK_DIR%/work} ]] && _fail "${WORK_DIR%/work} sembolik link (eski StateDirectory hatası)" || _ok "çalışma klasörü: $WORK_DIR"
+  local of; of=$(onfailure_status 2>/dev/null)
+  [[ $of == *"user:   etkin"* ]] && _ok "OnFailure (kullanıcı servisleri) etkin" || echo "  - OnFailure kapalı: ai-sysdoc onfailure enable"
+  [[ $of == *"system: etkin"* ]] && _ok "OnFailure (sistem servisleri) etkin"
   local cores; cores=$(find "$WORK_DIR/scratch" -type f -name 'core*' 2>/dev/null | wc -l)
   [[ $cores -eq 0 ]] && _ok "scratch içinde çökme dosyası kopyası yok" || _warn "scratch içinde $cores çökme dosyası kopyası var"
   local leak; leak=$(find /tmp -maxdepth 1 -name 'ai-sysdoc.*.md' 2>/dev/null | wc -l)
