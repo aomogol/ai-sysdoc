@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Salt okunur bayrakları eksik bir ajan sürümünde run_agent'ın ajanı başlatmadığını test eder.
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd); X=$(mktemp -d); trap 'rm -rf "$X"' EXIT; fail=0
+ok() { if eval "$2"; then echo "OK   $1"; else echo "FAIL $1"; fail=1; fi; }
+mkdir "$X/old" "$X/new"
+# Eski/bozuk claude: --permission-mode yok
+printf '#!/bin/sh\ncase "$1" in --version) echo "1.0.0 (Claude Code)";; --help) echo "  --add-dir";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/old/claude"
+# Uygun claude: tüm bayraklar var
+printf '#!/bin/sh\ncase "$1" in --version) echo "9.9.9 (Claude Code)";; --help) printf -- "--permission-mode (choices: \\"manual\\")\\n--allowedTools\\n--disallowedTools\\n--add-dir\\n";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/new/claude"
+printf '#!/bin/sh\nshift; exec "$@"\n' >"$X/old/faketerm"; cp "$X/old/faketerm" "$X/new/"; chmod +x "$X"/*/*
+# Sahte claude bash fonksiyonu olarak tanımlanır: fonksiyonlar PATH'ten önce gelir,
+# böylece ortamda gerçek bir claude olsa bile asla çalıştırılmaz.
+run() { XDG_CACHE_HOME=$X/cache XDG_STATE_HOME=$X/state PATH="$PATH:$1" bash -c "
+  claude() { '$1/claude' \"\$@\"; }; export -f claude
+  source '$ROOT/lib/context.sh'; source '$ROOT/lib/agent.sh'; source '$ROOT/lib/doctor.sh'
+  service_path() { echo '$1'; }; notify-send() { :; }
+  AGENT=claude MODE=$2 TERMINAL=faketerm; run_agent 'bağlam' </dev/null >/dev/null 2>&1"; }
+run "$X/old" readonly; rc=$?
+ok "bayrakları eksik claude ile salt okunur modda ajan başlatılmıyor" '[[ $rc -ne 0 && ! -e $X/LAUNCHED ]]'
+run "$X/new" readonly; rc=$?
+ok "bayrakları tam claude ile ajan başlatılıyor" '[[ $rc -eq 0 && -e $X/LAUNCHED ]]'
+ok "uygun sürüm önbelleğe alınıyor" '[[ -f $X/cache/ai-sysdoc/flags-claude-9.9.9.ok ]]'
+rm -f "$X/LAUNCHED"; run "$X/old" assist
+ok "assist modunda bayrak kontrolü engel değil" '[[ -e $X/LAUNCHED ]]'
+exit $fail

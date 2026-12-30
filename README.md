@@ -28,6 +28,7 @@ ai-sysdoc crash <pid>      # bir core dump'ı incele
 ai-sysdoc unit <servis>    # başarısız servisi incele
 ai-sysdoc context <pid>    # sadece bağlamı yazdır
 ai-sysdoc config           # yapılandırmayı göster
+ai-sysdoc doctor           # kurulumu ve ajan bayraklarını kontrol et
 ```
 
 ## Lisans

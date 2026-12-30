@@ -102,6 +102,12 @@ agent_command() {
 run_agent() {
   local run
   run=$(agent_command) || { echo "Bilinmeyen ajan: $AGENT" >&2; return 1; }
+  # Salt okunur modun dayandığı bayraklar bu ajan sürümünde yoksa ajanı kısıtlamasız başlatma
+  if [[ $MODE == readonly ]] && declare -F readonly_flags_ok >/dev/null && ! readonly_flags_ok; then
+    local msg="$AGENT sürümü salt okunur bayraklarını desteklemiyor; ajan başlatılmadı. Ayrıntı: ai-sysdoc doctor"
+    echo "$msg" >&2; notify-send -a ai-sysdoc -u critical "ai-sysdoc" "$msg" 2>/dev/null || true
+    return 1
+  fi
   SCRATCH=$(prepare_workdir); cd "$WORK_DIR" || return 1
   local f; f=$(mktemp --suffix=.md /tmp/ai-sysdoc.XXXXXX)
   build_prompt "$1" >"$f"

@@ -9,7 +9,7 @@ CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ai-sysdoc/config"
 AGENT=claude; TERMINAL=auto; MODE=readonly
 # shellcheck disable=SC1090
 [[ -f $CONFIG ]] && source "$CONFIG"
-source "$LIB_DIR/context.sh"; source "$LIB_DIR/agent.sh"; source "$LIB_DIR/notify.sh"
+source "$LIB_DIR/context.sh"; source "$LIB_DIR/agent.sh"; source "$LIB_DIR/notify.sh"; source "$LIB_DIR/doctor.sh"
 
 usage() { cat <<U
 ai-sysdoc $VERSION
@@ -19,6 +19,7 @@ Kullanım: ai-sysdoc <komut> [arg]
   context <pid>   Sadece toplanan bağlamı yazdır
   watch           Coredump izleyicisini çalıştır (servis tarafından)
   config          Etkin yapılandırmayı göster
+  doctor          Kurulumu ve ajan bayraklarını kontrol et
   version
 U
 }
@@ -29,6 +30,7 @@ case "$cmd" in
   unit)    [[ -n ${1:-} ]] || { usage; exit 1; }; run_agent "$(collect_unit "$1" | redact)" ;;
   context) [[ -n ${1:-} ]] || { usage; exit 1; }; collect_crash "$1" | redact ;;
   watch)   watch_coredumps ;;
+  doctor)  run_doctor ;;
   config)  echo "AGENT=$AGENT TERMINAL=$TERMINAL MODE=$MODE CONFIG=$CONFIG" ;;
   version) echo "$VERSION" ;;
   *) usage ;;
