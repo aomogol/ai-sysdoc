@@ -21,7 +21,7 @@ Omarchy'nin crash-diagnosis özelliğini her Linux dağıtımına, her ajana ta�
 ## İlkeler
 - Onaysız değişiklik yok, varsayılan salt okunur
 - Gizli veri ajana gitmeden maskelenir
-- Bağımlılık minimum: bash, systemd, libnotify, gdb (opsiyonel)
+- Bağımlılık minimum: bash, systemd, libnotify, perl (maskeleme), util-linux (flock), gdb (opsiyonel)
 
 ## Dizin düzeni (XDG)
 | Amaç | Yol |

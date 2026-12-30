@@ -6,7 +6,7 @@ pkgdesc="AI destekli Linux crash ve servis hatası teşhisi"
 arch=('any')
 url="https://github.com/aomogol/ai-sysdoc"
 license=('MIT')
-depends=('bash' 'systemd' 'libnotify')
+depends=('bash' 'systemd' 'libnotify' 'perl' 'util-linux')
 optdepends=('gdb: backtrace' 'debuginfod: sembol bilgisi' 'claude-code' 'codex' 'opencode' 'ollama')
 makedepends=('git')
 provides=('ai-sysdoc'); conflicts=('ai-sysdoc')
