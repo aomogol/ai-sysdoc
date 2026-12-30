@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Çökme dosyası kopyalarının otomatik silinmesini test eder. Gerçek ajan ve terminal açmaz.
+set -u
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+X=$(mktemp -d); T=$X/bin; mkdir "$T"; trap 'rm -rf "$X"' EXIT
+printf '#!/bin/sh\nshift; exec "$@"\n' >"$T/faketerm"; chmod +x "$T/faketerm"
+W=$X/state/ai-sysdoc/work/scratch; fail=0
+ok() { if eval "$2"; then echo "OK   $1"; else echo "FAIL $1"; fail=1; fi; }
+count() { find "$W" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l; }
+run() { XDG_STATE_HOME=$X/state PATH=$PATH:$T bash -c "
+  claude(){ $1; }; export -f claude
+  source '$ROOT/lib/agent.sh'; AGENT=claude MODE=readonly TERMINAL=faketerm; run_agent 'bağlam' </dev/null >/dev/null 2>&1"; }
+holder() { # .lock dosyasını açık tutan kabuğun PID'si
+  local l; l=$(find "$W" -name .lock | head -1)
+  for fd in /proc/[0-9]*/fd/9; do [[ $(readlink "$fd" 2>/dev/null) == "$l" ]] && { p=${fd#/proc/}; echo "${p%%/*}"; return; }; done; }
+wait_dir() { for _ in $(seq 50); do [[ $(count) -ge 1 && -n $(holder) ]] && return; sleep 0.1; done; }
+
+mkdir -p "$W/20261229-185713-1010071" && echo CORE >"$W/20261229-185713-1010071/core.946066"
+run 'echo CORE > "$scratch/core.1"'
+ok "normal çıkışta olay klasörü siliniyor, kilitsiz eski sızıntı süpürülüyor" '[[ $(count) -eq 0 ]]'
+
+run 'echo CORE > "$scratch/core.2"; sleep 30' & wait_dir; kill -HUP "$(holder)"; wait
+ok "pencere kapatılınca (HUP) siliniyor" '[[ $(count) -eq 0 ]]'
+
+run 'echo CORE > "$scratch/core.3"; sleep 30' & wait_dir; kill -KILL "$(holder)"; wait 2>/dev/null; pkill -f "^sleep 30$"
+ok "ajan kabuğu SIGKILL ile ölünce dış süreç klasörü siliyor" '[[ $(count) -eq 0 ]]'
+
+# Tüm süreç ağacı ölmüş gibi sahipsiz klasör: kilit var ama tutan yok
+dead=$W/20261230-000000-999999; mkdir -p "$dead"; : >"$dead/.lock"; echo CORE >"$dead/core.4"
+XDG_STATE_HOME=$X/state bash -c "source '$ROOT/lib/agent.sh'; sweep_scratch"
+ok "yeni (2 dk'dan genç) sahipsiz klasöre dokunulmuyor" '[[ -d $dead ]]'
+touch -d '5 min ago' "$dead/.lock"
+run 'sleep 4' & wait_dir; sleep 0.5
+live=$(find "$W" -mindepth 1 -maxdepth 1 -type d ! -path "$dead")
+ok "yeni olay başlarken eski sahipsiz klasör süpürülüyor" '[[ ! -d $dead ]]'
+touch -d '5 min ago' "$live/.lock"; XDG_STATE_HOME=$X/state bash -c "source '$ROOT/lib/agent.sh'; sweep_scratch"
+ok "kilidi tutulan canlı oturum süpürülmüyor" '[[ -d $live ]]'
+wait; ok "canlı oturum bitince siliniyor" '[[ $(count) -eq 0 ]]'
+ok "/tmp altında prompt dosyası kalmıyor" '! ls /tmp/ai-sysdoc.*.md >/dev/null 2>&1'
+exit $fail

@@ -35,15 +35,30 @@ detect_terminal() {
 
 # Ajan çalışma alanı: $HOME'u kirletmemek için sabit, tek bir klasör (XDG state).
 WORK_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/ai-sysdoc/work"
+# Her olay klasöründe .lock dosyası var; ajanı çalıştıran kabuk bu kilidi açık tutar.
+# Kilit boştaysa klasör sahipsizdir (ajan kapandı, pencere çöktü, oturum düştü) ve silinir.
+# Yeni oluşturulup henüz kilitlenmemiş klasörleri korumak için 2 dakikadan genç olanlara dokunulmaz.
+sweep_scratch() {
+  local d
+  for d in "$WORK_DIR"/scratch/*/; do
+    [[ -d $d ]] || continue
+    if [[ -f $d.lock ]]; then
+      flock -n "$d.lock" true 2>/dev/null || continue
+      [[ -n $(find "$d.lock" -mmin -2 2>/dev/null) ]] && continue
+    fi
+    rm -rf -- "$d"
+  done
+}
+
 prepare_workdir() {
   local base="${WORK_DIR%/work}"
   # Eski sürümün (systemd StateDirectory) bıraktığı ~/.config yönlendirmesini kaldır
   [[ -L $base ]] && rm -f "$base"
   mkdir -p -m 700 "$WORK_DIR/scratch"
-  # 7 günden eski geçici çalışma dosyalarını temizle
-  find "$WORK_DIR/scratch" -mindepth 1 -maxdepth 1 -mtime +7 -exec rm -rf {} + 2>/dev/null || true
+  sweep_scratch
   local id; id="$(date +%Y%m%d-%H%M%S)-$$"
-  mkdir -p "$WORK_DIR/scratch/$id"; echo "$WORK_DIR/scratch/$id"
+  mkdir -m 700 "$WORK_DIR/scratch/$id"; : >"$WORK_DIR/scratch/$id/.lock"
+  echo "$WORK_DIR/scratch/$id"
 }
 
 # Salt okunur modda ajan, kendi izin sistemiyle kısıtlanır; prompt kuralına güvenilmez.
@@ -91,12 +106,17 @@ run_agent() {
   local f; f=$(mktemp --suffix=.md /tmp/ai-sysdoc.XXXXXX)
   build_prompt "$1" >"$f"
   # Prompt okunur okunmaz dosya silinir; ajan ne kadar açık kalırsa kalsın /tmp'de iz kalmaz.
-  local cmd="p=\$(cat '$f'); rm -f '$f'; scratch=$(printf %q "$SCRATCH"); $run"
+  # Ajan nasıl kapanırsa kapansın (çıkış, pencere kapatma/HUP, Ctrl+C) olay klasörü silinir:
+  # içinde çökme dosyası kopyaları olabilir, onlar parola ve oturum verisi taşıyabilir.
+  local cmd="umask 077; p=\$(cat '$f'); rm -f '$f'; scratch=$(printf %q "$SCRATCH")
+exec 9<\"\$scratch/.lock\"; flock 9; trap 'rm -rf -- \"\$scratch\"' EXIT; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
+$run; :"
   if [[ -t 1 ]]; then bash -c "$cmd"
   else
     local term; term=$(detect_terminal)
     if [[ -z $term ]]; then echo "Terminal bulunamadı" >&2; rm -f "$f"; return 1; fi
     # shellcheck disable=SC2086
-    $term bash -c "$cmd" || { rm -f "$f"; return 1; }
+    $term bash -c "$cmd" || { rm -f "$f"; rm -rf -- "$SCRATCH"; return 1; }
   fi
+  # Terminal hemen dönebilir (gnome-terminal); klasörü burada değil, kilit boşalınca süpürücü siler.
 }

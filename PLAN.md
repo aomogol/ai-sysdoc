@@ -28,7 +28,7 @@ Omarchy'nin crash-diagnosis özelliğini her Linux dağıtımına, her ajana ta�
 |---|---|
 | Yapılandırma, mute listesi | `~/.config/ai-sysdoc/` |
 | Ajan çalışma klasörü (sabit, tek Claude/Codex proje kaydı) | `~/.local/state/ai-sysdoc/work/` |
-| Olay başına geçici dosyalar (7 gün sonra silinir) | `~/.local/state/ai-sysdoc/work/scratch/<tarih-pid>/` |
+| Olay başına geçici dosyalar (ajan kapanınca silinir; sahipsizse sonraki olayda süpürülür) | `~/.local/state/ai-sysdoc/work/scratch/<tarih-pid>/` |
 | Prompt dosyası | `/tmp/ai-sysdoc.*.md`, okunur okunmaz silinir |
 
 `$HOME` altına dosya yazılmaz. Servis dosyasında `StateDirectory=` kullanılmaz: `~/.config/ai-sysdoc` varken systemd `~/.local/state/ai-sysdoc` yolunu ona sembolik link yapıyor. Çalışma klasörünü `run_agent` kendisi oluşturur.
