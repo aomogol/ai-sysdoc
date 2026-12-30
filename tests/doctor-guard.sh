@@ -9,7 +9,7 @@ mkdir "$X/old" "$X/new"
 printf '#!/bin/sh\ncase "$1" in --version) echo "1.0.0 (Claude Code)";; --help) echo "  --add-dir";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/old/claude"
 # Uygun claude: tüm bayraklar var
 printf '#!/bin/sh\ncase "$1" in --version) echo "9.9.9 (Claude Code)";; --help) printf -- "--permission-mode (choices: \\"manual\\")\\n--allowedTools\\n--disallowedTools\\n--add-dir\\n";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/new/claude"
-printf '#!/bin/sh\nshift; exec "$@"\n' >"$X/old/faketerm"; cp "$X/old/faketerm" "$X/new/"; chmod +x "$X"/*/*
+printf '#!/usr/bin/env bash\nshift; exec "$@"\n' >"$X/old/faketerm"; cp "$X/old/faketerm" "$X/new/"; chmod +x "$X"/*/*
 # Sahte claude bash fonksiyonu olarak tanımlanır: fonksiyonlar PATH'ten önce gelir,
 # böylece ortamda gerçek bir claude olsa bile asla çalıştırılmaz.
 run() { XDG_CACHE_HOME=$X/cache XDG_STATE_HOME=$X/state PATH="$PATH:$1" bash -c "

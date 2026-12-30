@@ -4,7 +4,7 @@
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 X=$(mktemp -d); T=$X/bin; mkdir "$T"; trap 'rm -rf "$X"' EXIT
-printf '#!/bin/sh\nshift; exec "$@"\n' >"$T/faketerm"; chmod +x "$T/faketerm"
+printf '#!/usr/bin/env bash\n# bash: dash dışa aktarılmış bash fonksiyonlarını (sahte ajanlar) siler\nshift; exec "$@"\n' >"$T/faketerm"; chmod +x "$T/faketerm"
 W=$X/state/ai-sysdoc/work/scratch; fail=0
 ok() { if eval "$2"; then echo "OK   $1"; else echo "FAIL $1"; fail=1; fi; }
 count() { find "$W" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l; }
