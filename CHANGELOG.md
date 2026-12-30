@@ -2,6 +2,11 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: SemVer.
 
 ## [Unreleased]
+### Added
+- 2026-12-30: AUR PKGBUILD: `pkgver()` sürümü git etiketinden üretir (`0.1.0.r2.gaf13327`), `check()` maskeleme testlerini çalıştırır, kurulum sonrası kullanıcı adımlarını gösterir.
+
+### Fixed
+- 2026-12-30: Paketle kurulumda `/usr/bin/../lib` (= `/usr/lib`) yanlışlıkla kütüphane klasörü sanılıyordu; artık `/usr/lib/ai-sysdoc` kullanılıyor.
 
 ## [0.1.0] - 2026-12-30
 İlk sürüm.

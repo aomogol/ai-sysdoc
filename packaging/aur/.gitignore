@@ -1,0 +1,4 @@
+pkg/
+src/
+ai-sysdoc/
+*.pkg.tar.zst
