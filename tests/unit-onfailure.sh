@@ -10,6 +10,8 @@ MUTE_FILE=$XDG_CONFIG_HOME/ai-sysdoc/mute; SELF=$ROOT/bin/ai-sysdoc
 # shellcheck source=lib/unit.sh
 source "$ROOT/lib/unit.sh"
 notified=""; notify_unit() { notified+="$1|$2;"; }   # bildirim yerine kayıt
+# CI konteynerleri root çalışır; root yolu (günlüğe yazma) ayrı test edilir, burada kullanıcı yolu sınanır
+id() { if [[ ${1:-} == -u ]]; then echo 1000; else command id "$@"; fi; }
 
 d=$(dropin_content); n=$(noloop_content)
 ok "drop-in tüm servislere OnFailure ekliyor" '[[ $d == *"OnFailure=ai-sysdoc-unit@%n.service"* ]]'
@@ -31,6 +33,11 @@ echo $(( $(date +%s) - 601 )) >"$XDG_RUNTIME_DIR/ai-sysdoc/unit-stamps/foo.servi
 ok "bekleme süresi dolunca yeniden bildiriliyor" '[[ $notified == *"bar.service|user;foo.service|user;" ]]'
 unit_failed 'app-geoclue\x2ddemo\x2dagent@autostart.service'
 ok "kaçışlı ad (\\x2d) ve @ içeren servis adı işleniyor" '[[ $notified == *"geoclue"* ]]'
+
+# Root yolu: bildirim yerine günlüğe yazar
+logged=""; logger() { logged="$*"; }; id() { if [[ ${1:-} == -u ]]; then echo 0; else command id "$@"; fi; }
+notified=""; unit_failed "nginx.service"
+ok "root işleyicisi bildirim göstermiyor, günlüğe yazıyor" '[[ -z $notified && $logged == "-t ai-sysdoc-unit AI_SYSDOC_UNIT_FAILED system nginx.service" ]]'
 
 # Sistem kapsamı: kullanıcıya ait betik root olarak çalıştırılmamalı
 system_bin_safe() { return 1; }
