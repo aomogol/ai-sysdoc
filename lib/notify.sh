@@ -1,18 +1,31 @@
 # Bildirim ve izleme
 MUTE_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/ai-sysdoc/mute"
 
+# Eylemli bildirim gösterir. Çıktı: 1. satır seçilen eylem, 2. satır Wayland/X11 etkinleştirme token'ı.
+# Token, açılacak pencerenin öne gelip odak alması için gerekir (yoksa KWin pencereyi arkada açar).
+ask_action() {
+  local tokf act tok=""
+  if [[ -n ${AI_SYSDOC_TEST_ACTION:-} ]]; then printf '%s\n\n' "$AI_SYSDOC_TEST_ACTION"; return; fi
+  tokf=$(mktemp); act=$(notify-send -a ai-sysdoc -u critical -A diag="Ajanla incele" \
+    --activation-token-fd 3 "$@" 3>"$tokf" 2>/dev/null || true)
+  tok=$(head -c 512 "$tokf" 2>/dev/null | tr -d '\n'); rm -f "$tokf"
+  printf '%s\n%s\n' "$act" "$tok"
+}
+
+# Ajanı izleyici/işleyici servisinin dışında, ayrı bir birimde başlatır (servis yeniden başlasa da kapanmaz).
+launch_detached() {
+  local name=$1 tok=$2; shift 2
+  local env=()
+  # Qt/GTK Wayland: XDG_ACTIVATION_TOKEN; X11: DESKTOP_STARTUP_ID
+  [[ -n $tok ]] && env=(--setenv=XDG_ACTIVATION_TOKEN="$tok" --setenv=DESKTOP_STARTUP_ID="$tok")
+  systemd-run --user --quiet --collect --unit="$name-$(date +%s)-$RANDOM" "${env[@]}" "$@" \
+    || logger -t ai-sysdoc "ajan başlatılamadı: systemd-run hata verdi ($*)"
+}
+
 notify_crash() {
-  local pid=$1 name=$2 act
-  act=$(notify-send -a ai-sysdoc -u critical -A diag="Ajanla incele" \
-        "Process crashed: $name" "PID $pid core dump bıraktı." 2>/dev/null || true)
-  # Ajanı servisin cgroup'u dışında başlat: servis yeniden başlasa da pencere kapanmaz.
-  if [[ $act == diag ]]; then
-    if command -v systemd-run >/dev/null; then
-      systemd-run --user --quiet --collect --unit="ai-sysdoc-crash-$pid-$RANDOM" "$SELF" crash "$pid"
-    else
-      setsid "$SELF" crash "$pid" &
-    fi
-  fi
+  local pid=$1 name=$2 r act tok
+  r=$(ask_action "Process crashed: $name" "PID $pid core dump bıraktı."); act=${r%%$'\n'*}; tok=${r#*$'\n'}; tok=${tok%$'\n'}
+  [[ $act == diag ]] && launch_detached ai-sysdoc-crash "$tok" "$SELF" crash "$pid"
 }
 
 watch_coredumps() {

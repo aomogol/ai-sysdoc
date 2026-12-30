@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # OnFailure yakalamasının saf mantığını test eder: drop-in içeriği, yok sayma, bekleme süresi,
-# shellcheck disable=SC2034  # rc/out/s, ok() içindeki eval ile okunuyor
+# shellcheck disable=SC2034,SC2329  # rc/out/s eval ile okunuyor; sahte fonksiyonlar dolaylı çağrılıyor
 # sistem kapsamı güvenlik kontrolü. systemd'ye dokunmaz, bildirim göstermez.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); X=$(mktemp -d); trap 'rm -rf "$X"' EXIT; fail=0

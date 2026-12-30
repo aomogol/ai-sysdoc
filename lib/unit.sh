@@ -50,14 +50,15 @@ unit_failed() {
 }
 
 notify_unit() {
-  local u=$1 scope=$2 result act
+  local u=$1 scope=$2 result
   result=$(unit_systemctl "$scope" show -p Result --value "$u" 2>/dev/null)
-  act=$(notify-send -a ai-sysdoc -u critical -A diag="Ajanla incele" \
-        "Servis başarısız: $u" "Kapsam: $scope, sonuç: ${result:-bilinmiyor}" 2>/dev/null || true)
-  if [[ $act == diag ]]; then
-    systemd-run --user --quiet --collect --unit="ai-sysdoc-unitdiag-$RANDOM" "$SELF" unit "$u" "--$scope" 2>/dev/null \
-      || setsid "$SELF" unit "$u" "--$scope" &
-  fi
+  local r act tok
+  r=$(ask_action "Servis başarısız: $u" "Kapsam: $scope, sonuç: ${result:-bilinmiyor}")
+  act=${r%%$'\n'*}; tok=${r#*$'\n'}; tok=${tok%$'\n'}
+  # Arka plana (&) atılmamalı: bu fonksiyon ai-sysdoc-unit@ servisinin ana sürecinde çalışır; ana süreç
+  # çıkınca systemd servisin cgroup'undaki her şeyi öldürür. systemd-run hemen döner.
+  [[ $act == diag ]] && launch_detached ai-sysdoc-unitdiag "$tok" "$SELF" unit "$u" "--$scope"
+  return 0
 }
 
 unit_systemctl() { local scope=$1; shift; if [[ $scope == user ]]; then systemctl --user "$@"; else systemctl "$@"; fi; }
