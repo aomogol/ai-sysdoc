@@ -4,7 +4,7 @@
 
 Linux'ta çöken programları ve başarısız systemd servislerini yakalayıp, tek tıkla seçtiğiniz AI ajanına (Claude Code, Codex, OpenCode, Ollama) teşhis ettiren, dağıtım bağımsız araç.
 
-> Durum: erken geliştirme (v0.1.0-dev)
+> Durum: v0.1.0, ilk sürüm. Arch/CachyOS + KDE üzerinde test edildi.
 
 ## Özellikler (hedef)
 - `systemd-coredump` ve başarısız servis izleme

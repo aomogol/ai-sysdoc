@@ -2,14 +2,9 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: SemVer.
 
 ## [Unreleased]
-### Fixed
-- 2026-12-30: `user@1000.service` gibi systemd birimleri artık e-posta sanılıp maskelenmiyor; "secret exchange" gibi düz metin bozulmuyor.
-- 2026-12-30: Çökme dosyası kopyaları artık otomatik siliniyor: ajan nasıl kapanırsa kapansın olay klasörü temizleniyor, sahipsiz kalanlar bir sonraki olayda süpürülüyor. Eski 7 günlük bekleme kaldırıldı.
-- 2026-12-29: Backtrace bölümündeki tekrarlanan coredumpctl info başlığı kırpıldı, gdb debuginfod sorusu kapatıldı.
-- 2026-12-29: systemd StateDirectory= kaldırıldı; çalışma klasörü yanlışlıkla ~/.config/ai-sysdoc/work oluyordu. Eski sembolik link otomatik kaldırılıyor.
-- 2026-12-29: Terminal artık masaüstü varsayılanından seçiliyor (KDE: konsole); ajan $HOME yerine ~/.local/state/ai-sysdoc/work içinde çalışıyor.
-- 2026-12-29: Aynı çökme için çift bildirim giderildi; ajan servis dışında (systemd-run) başlatılıyor.
-- 2026-12-29: Geçici prompt dosyası (/tmp/ai-sysdoc.*.md) artık okunur okunmaz siliniyor; hata durumlarında da temizleniyor.
+
+## [0.1.0] - 2026-12-30
+İlk sürüm.
 
 ### Added
 - 2026-12-30: GitHub Actions CI: her push ve PR için shellcheck ve testler (Ubuntu + Arch Linux). shellcheck uyarıları temizlendi, `.shellcheckrc` eklendi.
@@ -19,3 +14,15 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 - 2026-12-29: SI_USER kodlu SEGV/BUS/ILL/FPE çökmeleri bildirimde ve prompt içinde "elle gönderilmiş sinyal" olarak etiketleniyor (ABRT hariç).
 - 2026-12-29: İlk manuel test: kurulum, crash context, maskeleme ve unit bağlamı çalıştı.
 - 2026-12-29: Proje iskeleti, CLI taslağı, watcher servisi, skill, PKGBUILD, plan/todo/handoff dosyaları.
+
+### Fixed
+- 2026-12-30: `user@1000.service` gibi systemd birimleri artık e-posta sanılıp maskelenmiyor; "secret exchange" gibi düz metin bozulmuyor.
+- 2026-12-30: Çökme dosyası kopyaları artık otomatik siliniyor: ajan nasıl kapanırsa kapansın olay klasörü temizleniyor, sahipsiz kalanlar bir sonraki olayda süpürülüyor. Eski 7 günlük bekleme kaldırıldı.
+- 2026-12-29: Backtrace bölümündeki tekrarlanan coredumpctl info başlığı kırpıldı, gdb debuginfod sorusu kapatıldı.
+- 2026-12-29: systemd StateDirectory= kaldırıldı; çalışma klasörü yanlışlıkla ~/.config/ai-sysdoc/work oluyordu. Eski sembolik link otomatik kaldırılıyor.
+- 2026-12-29: Terminal artık masaüstü varsayılanından seçiliyor (KDE: konsole); ajan $HOME yerine ~/.local/state/ai-sysdoc/work içinde çalışıyor.
+- 2026-12-29: Aynı çökme için çift bildirim giderildi; ajan servis dışında (systemd-run) başlatılıyor.
+- 2026-12-29: Geçici prompt dosyası (/tmp/ai-sysdoc.*.md) artık okunur okunmaz siliniyor; hata durumlarında da temizleniyor.
+
+[Unreleased]: https://github.com/aomogol/ai-sysdoc/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/aomogol/ai-sysdoc/releases/tag/v0.1.0
