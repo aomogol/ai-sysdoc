@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Salt okunur bayrakları eksik bir ajan sürümünde run_agent'ın ajanı başlatmadığını test eder.
+# shellcheck disable=SC2034  # rc, ok() içindeki eval ile okunuyor
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); X=$(mktemp -d); trap 'rm -rf "$X"' EXIT; fail=0
 ok() { if eval "$2"; then echo "OK   $1"; else echo "FAIL $1"; fail=1; fi; }

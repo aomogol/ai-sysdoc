@@ -54,7 +54,7 @@ prepare_workdir() {
   local base="${WORK_DIR%/work}"
   # Eski sürümün (systemd StateDirectory) bıraktığı ~/.config yönlendirmesini kaldır
   [[ -L $base ]] && rm -f "$base"
-  mkdir -p -m 700 "$WORK_DIR/scratch"
+  mkdir -p "$WORK_DIR/scratch" && chmod 700 "$WORK_DIR/scratch"
   sweep_scratch
   local id; id="$(date +%Y%m%d-%H%M%S)-$$"
   mkdir -m 700 "$WORK_DIR/scratch/$id"; : >"$WORK_DIR/scratch/$id/.lock"
@@ -114,7 +114,8 @@ run_agent() {
   # Prompt okunur okunmaz dosya silinir; ajan ne kadar açık kalırsa kalsın /tmp'de iz kalmaz.
   # Ajan nasıl kapanırsa kapansın (çıkış, pencere kapatma/HUP, Ctrl+C) olay klasörü silinir:
   # içinde çökme dosyası kopyaları olabilir, onlar parola ve oturum verisi taşıyabilir.
-  local cmd="umask 077; p=\$(cat '$f'); rm -f '$f'; scratch=$(printf %q "$SCRATCH")
+  local qs; qs=$(printf %q "$SCRATCH")
+  local cmd="umask 077; p=\$(cat '$f'); rm -f '$f'; scratch=$qs
 exec 9<\"\$scratch/.lock\"; flock 9; trap 'rm -rf -- \"\$scratch\"' EXIT; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 $run; :"
   if [[ -t 1 ]]; then bash -c "$cmd"

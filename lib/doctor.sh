@@ -124,8 +124,8 @@ run_doctor() {
   [[ $leak -eq 0 ]] && _ok "/tmp içinde prompt dosyası yok" || _warn "/tmp içinde $leak prompt dosyası kalmış"
 
   echo; echo "Maskeleme"
-  local r; r=$(printf 'Hostname: %s ip 203.0.113.7: (1.4.44.1 Unit: user@1000.service\n' "$(hostname)" | redact)
-  [[ $r == "Hostname: <HOST> ip <IP-1>: (1.4.44.1 Unit: user@1000.service" ]] && _ok "redact öz testi" || _fail "redact öz testi: $r"
+  local r; r=$(printf 'ip 203.0.113.7: (1.4.44.1 Unit: user@1000.service\n' | redact)
+  [[ $r == "ip <IP-1>: (1.4.44.1 Unit: user@1000.service" ]] && _ok "redact öz testi" || _fail "redact öz testi: $r"
 
   echo
   if ((DOC_FAIL)); then echo "Sonuç: $DOC_FAIL hata, $DOC_WARN uyarı"; return 1

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SHELLCHECK_VERSION: v0.11.0
+
+jobs:
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck kur (sabit sürüm)
+        run: |
+          curl -sSL "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" | tar -xJ
+          sudo install -m755 "shellcheck-${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
+          shellcheck --version
+      - name: bash sözdizimi
+        run: for f in bin/ai-sysdoc lib/*.sh install.sh tests/*.sh; do bash -n "$f"; done
+      - name: shellcheck
+        run: shellcheck -x -s bash bin/ai-sysdoc lib/*.sh install.sh tests/*.sh
+
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu
+            container: ""
+          - name: archlinux
+            container: archlinux:latest
+    container: ${{ matrix.container || null }}
+    steps:
+      - name: Arch bağımlılıkları
+        if: matrix.name == 'archlinux'
+        run: pacman -Syu --noconfirm --needed bash perl util-linux findutils procps-ng git
+      - uses: actions/checkout@v4
+      - name: tests/redact.sh
+        run: tests/redact.sh
+      - name: tests/scratch-cleanup.sh
+        run: timeout 180 tests/scratch-cleanup.sh
+      - name: tests/doctor-guard.sh
+        run: timeout 120 tests/doctor-guard.sh
+      - name: ai-sysdoc version
+        run: bin/ai-sysdoc version

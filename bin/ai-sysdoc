@@ -6,10 +6,17 @@ SELF="$(readlink -f "$0")"
 LIB_DIR="${AI_SYSDOC_LIB:-$(dirname "$SELF")/../lib}"
 [[ -d $LIB_DIR ]] || LIB_DIR=/usr/lib/ai-sysdoc
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ai-sysdoc/config"
-AGENT=claude; TERMINAL=auto; MODE=readonly
+AGENT="claude"; TERMINAL="auto"; MODE="readonly"
 # shellcheck disable=SC1090
 [[ -f $CONFIG ]] && source "$CONFIG"
-source "$LIB_DIR/context.sh"; source "$LIB_DIR/agent.sh"; source "$LIB_DIR/notify.sh"; source "$LIB_DIR/doctor.sh"
+# shellcheck source=lib/context.sh
+source "$LIB_DIR/context.sh"
+# shellcheck source=lib/agent.sh
+source "$LIB_DIR/agent.sh"
+# shellcheck source=lib/notify.sh
+source "$LIB_DIR/notify.sh"
+# shellcheck source=lib/doctor.sh
+source "$LIB_DIR/doctor.sh"
 
 usage() { cat <<U
 ai-sysdoc $VERSION

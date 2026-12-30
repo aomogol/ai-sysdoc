@@ -1,5 +1,7 @@
 # ai-sysdoc
 
+[![CI](https://github.com/aomogol/ai-sysdoc/actions/workflows/ci.yml/badge.svg)](https://github.com/aomogol/ai-sysdoc/actions/workflows/ci.yml)
+
 Linux'ta çöken programları ve başarısız systemd servislerini yakalayıp, tek tıkla seçtiğiniz AI ajanına (Claude Code, Codex, OpenCode, Ollama) teşhis ettiren, dağıtım bağımsız araç.
 
 > Durum: erken geliştirme (v0.1.0-dev)

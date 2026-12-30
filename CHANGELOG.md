@@ -12,6 +12,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 - 2026-12-29: Geçici prompt dosyası (/tmp/ai-sysdoc.*.md) artık okunur okunmaz siliniyor; hata durumlarında da temizleniyor.
 
 ### Added
+- 2026-12-30: GitHub Actions CI: her push ve PR için shellcheck ve testler (Ubuntu + Arch Linux). shellcheck uyarıları temizlendi, `.shellcheckrc` eklendi.
 - 2026-12-30: `ai-sysdoc doctor` komutu. Claude ve Codex sürümlerini ve salt okunur bayraklarını servisin PATHi üzerinden kontrol eder. Bayraklar eksikse salt okunur modda ajan başlatılmaz.
 - 2026-12-30: Maskeleme genişletildi: IPv4/IPv6, MAC, makine adı, Machine ID, Bearer token. Aynı değer aynı etiketi alır; sürüm numaraları, backtrace, saat ve loopback korunur. `REDACT_NET=0` ile ağ maskelemesi kapatılabilir.
 - 2026-12-29: Salt okunur mod ajan izin sistemleriyle zorlanıyor (claude manual + allowedTools/disallowedTools, codex read-only sandbox, opencode edit=deny). Kullanıcının auto/bypass ayarı ezilir.

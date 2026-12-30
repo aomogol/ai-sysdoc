@@ -1,0 +1,5 @@
+# Tek tırnak içindeki $değişkenler bilinçli: ajanın kabuğunda veya eval ile açılıyorlar.
+disable=SC2016
+# doctor'daki "A && ok || warn" kalıbı bilinçli; ok/warn her zaman 0 döner.
+disable=SC2015
+external-sources=true

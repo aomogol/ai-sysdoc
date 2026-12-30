@@ -2,7 +2,8 @@
 # Maskeleme kurallarını test eder: gizlenmesi gerekenler gizleniyor mu, teşhis bilgisi bozuluyor mu?
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); source "$ROOT/lib/context.sh"; fail=0
-HOST=$(hostname); MID=$(cat /etc/machine-id 2>/dev/null)
+HOST=$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null); MID=$(cat /etc/machine-id 2>/dev/null)
+skip() { echo "SKIP $1"; }
 t() { local got; got=$(printf '%s\n' "$1" | redact)
   if [[ $got == "$2" ]]; then echo "OK   $3"; else echo "FAIL $3"; echo "     girdi:    $1"; echo "     beklenen: $2"; echo "     çıktı:    $got"; fail=1; fi; }
 
@@ -12,11 +13,14 @@ t "a 192.168.1.10 b 10.0.0.5:3389" "a <LAN-IP-1> b <LAN-IP-2>:3389" "özel ağ I
 t "x 203.0.113.7 y 203.0.113.7" "x <IP-1> y <IP-1>" "aynı IP aynı etiketi alır"
 t "peer 2001:db8:85a3::8a2e:370:7334" "peer <IP6-1>" "IPv6"
 t "ether 3c:7c:3f:aa:bb:cc" "ether <MAC-1>" "MAC adresi"
-t "Machine ID: $MID" "Machine ID: <MACHINE-ID>" "machine-id"
-t "Hostname: $HOST" "Hostname: <HOST>" "makine adı"
-t "Linux $HOST 7.4.0-6-cachyos" "Linux <HOST> 7.4.0-6-cachyos" "uname satırında makine adı"
+if [[ ${#MID} -eq 32 ]]; then t "Machine ID: $MID" "Machine ID: <MACHINE-ID>" "machine-id"; else skip "machine-id (/etc/machine-id yok)"; fi
+if [[ ${#HOST} -ge 4 ]]; then
+  t "Hostname: $HOST" "Hostname: <HOST>" "makine adı"
+  t "Linux $HOST 7.4.0-6-cachyos" "Linux <HOST> 7.4.0-6-cachyos" "uname satırında makine adı"
+else skip "makine adı (4 karakterden kısa: $HOST)"; fi
 t "mail aomogol@example.com" "mail <EMAIL>" "e-posta"
 t "password=hunter2 token: abc" "password=<REDACTED> token=<REDACTED>" "parola ve token"
+# shellcheck disable=SC2088  # beklenen çıktı gerçekten "~" karakteri
 t "$HOME/.config/x" "~/.config/x" "ev dizini"
 
 echo "## Korunması gerekenler (teşhis bilgisi)"
