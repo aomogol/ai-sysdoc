@@ -19,9 +19,19 @@ dropin_content() { printf '# ai-sysdoc tarafından oluşturuldu: ai-sysdoc onfai
 # İşleyicinin kendisi başarısız olursa yeniden işleyici çağrılmasın: boş OnFailure= listeyi sıfırlar
 noloop_content() { printf '# ai-sysdoc: işleyicinin kendine OnFailure eklemesini engeller\n[Unit]\nOnFailure=\n'; }
 
+# Mute ve bekleme süresi için sabit ad. D-Bus ile başlatılan birimlerin adındaki bağlantı no ve sayaç atılır:
+#   dbus-:1.2-org.kde.KSplash@6.service -> dbus-org.kde.KSplash.service
+unit_key() {
+  if [[ $1 =~ ^(system:)?dbus-:[0-9.]+-(.+)@[0-9]+\.service$ ]]; then
+    echo "${BASH_REMATCH[1]}dbus-${BASH_REMATCH[2]}.service"
+  else
+    echo "$1"
+  fi
+}
+
 # Yakalanmayacak servisler: ai-sysdoc'un kendisi ve kullanıcının susturduğu servisler
 unit_ignored() {
-  local u=$1
+  local u; u=$(unit_key "$1")
   [[ $u == ai-sysdoc-* ]] && return 0
   [[ -f $MUTE_FILE ]] && grep -qxF "$u" "$MUTE_FILE" && return 0
   return 1
@@ -29,7 +39,8 @@ unit_ignored() {
 
 # Aynı servis için UNIT_COOLDOWN içinde ikinci bildirimi bastır (yeniden başlama döngüleri)
 unit_cooldown_ok() {
-  local u=$1 d="${XDG_RUNTIME_DIR:-/tmp}/ai-sysdoc/unit-stamps" now f
+  local u d="${XDG_RUNTIME_DIR:-/tmp}/ai-sysdoc/unit-stamps" now f
+  u=$(unit_key "$1")
   mkdir -p "$d" 2>/dev/null || return 0
   f="$d/${u//\//_}"; now=$(date +%s)
   if [[ -f $f ]] && (( now - $(cat "$f" 2>/dev/null || echo 0) < UNIT_COOLDOWN )); then return 1; fi

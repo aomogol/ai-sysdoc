@@ -34,6 +34,16 @@ ok "bekleme süresi dolunca yeniden bildiriliyor" '[[ $notified == *"bar.service
 unit_failed 'app-geoclue\x2ddemo\x2dagent@autostart.service'
 ok "kaçışlı ad (\\x2d) ve @ içeren servis adı işleniyor" '[[ $notified == *"geoclue"* ]]'
 
+# D-Bus ile başlatılan birimlerin adında her seferinde artan sayaç var: dbus-:1.2-<ad>@<N>.service
+notified=""; unit_failed "dbus-:1.2-org.kde.KSplash@6.service"; unit_failed "dbus-:1.2-org.kde.KSplash@7.service"
+ok "D-Bus birimi: sayaç değişse de bekleme süresi geçerli, bildirim gerçek adla" '[[ $notified == "dbus-:1.2-org.kde.KSplash@6.service|user;" ]]'
+unit_cooldown_ok "system:dbus-:1.2-org.foo@1.service"
+ok "D-Bus birimi: sistem kapsamında da bekleme süresi geçerli" '! unit_cooldown_ok "system:dbus-:1.2-org.foo@2.service"'
+echo "dbus-org.kde.KSplash.service" >"$MUTE_FILE"
+ok "D-Bus birimi: sayaçsız adla susturuluyor" 'unit_ignored "dbus-:1.2-org.kde.KSplash@8.service"'
+ok "başka D-Bus birimi susturulmuyor" '! unit_ignored "dbus-:1.2-org.kde.Other@8.service"'
+ok "sıradan @ örnekleri birleştirilmiyor" '[[ $(unit_key "getty@1.service") == "getty@1.service" ]]'
+
 # Root yolu: bildirim yerine günlüğe yazar
 logged=""; logger() { logged="$*"; }; id() { if [[ ${1:-} == -u ]]; then echo 0; else command id "$@"; fi; }
 notified=""; unit_failed "nginx.service"

@@ -35,7 +35,7 @@ ai-sysdoc onfailure status
 ai-sysdoc onfailure disable
 ai-sysdoc onfailure enable --system   # sistem servisleri: yalnızca paketle kurulumda, sudo ister
 ```
-Bir servis başarısız olunca bildirim gelir; "Ajanla incele" servis durumu, birim dosyası ve son çalıştırmanın günlüğüyle ajanı açar. Aynı servis için 10 dakikada en fazla bir bildirim gösterilir, `~/.config/ai-sysdoc/mute` dosyasındaki servisler yok sayılır.
+Bir servis başarısız olunca bildirim gelir; "Ajanla incele" servis durumu, birim dosyası ve son çalıştırmanın günlüğüyle ajanı açar. Aynı servis için 10 dakikada en fazla bir bildirim gösterilir, `~/.config/ai-sysdoc/mute` dosyasındaki servisler yok sayılır. D-Bus ile başlatılan servisler sayaçsız adla yazılır: `dbus-:1.2-org.kde.KSplash@6.service` için `dbus-org.kde.KSplash.service`.
 
 ## Güvenlik
 `MODE=readonly` (varsayılan) ajanı kendi izin sistemiyle kısıtlar: Claude Code dosya düzenleyemez ve listede olmayan her komut için onay ister, Codex read-only sandbox içinde çalışır. `MODE=assist` düzenlemeye izin verir ama her adım yine onay ister.
