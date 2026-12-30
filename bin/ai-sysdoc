@@ -4,7 +4,8 @@ set -euo pipefail
 VERSION="0.1.0"
 SELF="$(readlink -f "$0")"
 LIB_DIR="${AI_SYSDOC_LIB:-$(dirname "$SELF")/../lib}"
-[[ -d $LIB_DIR ]] || LIB_DIR=/usr/lib/ai-sysdoc
+# Paket kurulumunda $0/../lib = /usr/lib olur; dizinin varlığı değil dosyanın varlığı esas alınır
+[[ -f $LIB_DIR/context.sh ]] || LIB_DIR=/usr/lib/ai-sysdoc
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ai-sysdoc/config"
 AGENT="claude"; TERMINAL="auto"; MODE="readonly"
 # shellcheck disable=SC1090
