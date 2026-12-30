@@ -20,6 +20,8 @@ systemctl --user enable --now ai-sysdoc-watch.service
 ## Güvenlik
 `MODE=readonly` (varsayılan) ajanı kendi izin sistemiyle kısıtlar: Claude Code dosya düzenleyemez ve listede olmayan her komut için onay ister, Codex read-only sandbox içinde çalışır. `MODE=assist` düzenlemeye izin verir ama her adım yine onay ister.
 
+Ajana giden bağlamda IP ve MAC adresleri, makine adı, Machine ID, e-posta adresleri ve token'lar maskelenir. Aynı değer hep aynı etiketi alır (`<IP-1>`), böylece ajan ilişkileri yine kurabilir. Ağ maskelemesini kapatmak için yapılandırmaya `REDACT_NET=0` ekleyin.
+
 ## Kullanım
 ```bash
 ai-sysdoc crash <pid>      # bir core dump'ı incele

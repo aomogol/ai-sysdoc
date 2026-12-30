@@ -3,6 +3,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 
 ## [Unreleased]
 ### Fixed
+- 2026-12-30: `user@1000.service` gibi systemd birimleri artık e-posta sanılıp maskelenmiyor; "secret exchange" gibi düz metin bozulmuyor.
 - 2026-12-30: Çökme dosyası kopyaları artık otomatik siliniyor: ajan nasıl kapanırsa kapansın olay klasörü temizleniyor, sahipsiz kalanlar bir sonraki olayda süpürülüyor. Eski 7 günlük bekleme kaldırıldı.
 - 2026-12-29: Backtrace bölümündeki tekrarlanan coredumpctl info başlığı kırpıldı, gdb debuginfod sorusu kapatıldı.
 - 2026-12-29: systemd StateDirectory= kaldırıldı; çalışma klasörü yanlışlıkla ~/.config/ai-sysdoc/work oluyordu. Eski sembolik link otomatik kaldırılıyor.
@@ -11,6 +12,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 - 2026-12-29: Geçici prompt dosyası (/tmp/ai-sysdoc.*.md) artık okunur okunmaz siliniyor; hata durumlarında da temizleniyor.
 
 ### Added
+- 2026-12-30: Maskeleme genişletildi: IPv4/IPv6, MAC, makine adı, Machine ID, Bearer token. Aynı değer aynı etiketi alır; sürüm numaraları, backtrace, saat ve loopback korunur. `REDACT_NET=0` ile ağ maskelemesi kapatılabilir.
 - 2026-12-29: Salt okunur mod ajan izin sistemleriyle zorlanıyor (claude manual + allowedTools/disallowedTools, codex read-only sandbox, opencode edit=deny). Kullanıcının auto/bypass ayarı ezilir.
 - 2026-12-29: SI_USER kodlu SEGV/BUS/ILL/FPE çökmeleri bildirimde ve prompt içinde "elle gönderilmiş sinyal" olarak etiketleniyor (ABRT hariç).
 - 2026-12-29: İlk manuel test: kurulum, crash context, maskeleme ve unit bağlamı çalıştı.
