@@ -23,9 +23,11 @@ jobs:
           sudo install -m755 "shellcheck-${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
           shellcheck --version
       - name: bash sözdizimi
-        run: for f in bin/ai-sysdoc lib/*.sh install.sh tests/*.sh; do bash -n "$f"; done
+        run: for f in bin/ai-sysdoc lib/*.sh install.sh tests/*.sh tools/*.sh; do bash -n "$f"; done
       - name: shellcheck
-        run: shellcheck -x -s bash bin/ai-sysdoc lib/*.sh install.sh tests/*.sh
+        run: shellcheck -x -s bash bin/ai-sysdoc lib/*.sh install.sh tests/*.sh tools/*.sh .githooks/pre-commit
+      - name: kişisel veri denetimi
+        run: tools/check-personal-data.sh --all
 
   test:
     name: test (${{ matrix.name }})

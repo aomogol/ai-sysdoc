@@ -42,6 +42,8 @@ Bir servis başarısız olunca bildirim gelir; "Ajanla incele" servis durumu, bi
 
 Ajana giden bağlamda IP ve MAC adresleri, makine adı, Machine ID, e-posta adresleri ve token'lar maskelenir. Aynı değer hep aynı etiketi alır (`<IP-1>`), böylece ajan ilişkileri yine kurabilir. Ağ maskelemesini kapatmak için yapılandırmaya `REDACT_NET=0` ekleyin.
 
+Katkıda bulunurken kişisel veri kancasını açın: `git config core.hooksPath .githooks`. Bilinçli istisna satırlarına `pii-ok` ekleyin.
+
 ## Kullanım
 ```bash
 ai-sysdoc crash <pid>      # bir core dump'ı incele
