@@ -67,7 +67,13 @@ CLAUDE_RO_ALLOW=(Read Grep Glob WebSearch WebFetch
   "Bash(coredumpctl info:*)" "Bash(coredumpctl list:*)" "Bash(journalctl:*)" "Bash(systemctl status:*)"
   "Bash(systemctl --user status:*)" "Bash(pacman -Q:*)" "Bash(dpkg -S:*)" "Bash(dpkg -l:*)"
   "Bash(rpm -q:*)" "Bash(uname:*)" "Bash(ldd:*)" "Bash(file:*)" "Bash(readelf:*)" "Bash(objdump:*)")
-CLAUDE_RO_DENY=(Edit Write NotebookEdit "Bash(sudo:*)" "Bash(rm:*)" "Bash(pacman -S:*)" "Bash(pacman -R:*)"
+CLAUDE_RO_DENY=(Edit Write NotebookEdit "Bash(sudo:*)"
+  "Bash(git -C:*)" "Bash(git --git-dir:*)" "Bash(git -c:*)" "Bash(git commit:*)" "Bash(git push:*)" "Bash(git merge:*)" "Bash(git rebase:*)" "Bash(git reset:*)"
+  "Bash(git cherry-pick:*)" "Bash(git am:*)" "Bash(git apply:*)" "Bash(git tag:*)" "Bash(git checkout:*)"
+  "Bash(git switch:*)" "Bash(git restore:*)" "Bash(git stash:*)"
+  "Bash(python:*)" "Bash(python3:*)" "Bash(python2:*)" "Bash(perl:*)" "Bash(ruby:*)" "Bash(node:*)"
+  "Bash(deno:*)" "Bash(bun:*)" "Bash(php:*)" "Bash(lua:*)" "Bash(env python:*)" "Bash(env python3:*)"
+  "Bash(/usr/bin/python:*)" "Bash(/usr/bin/python3:*)" "Bash(/usr/bin/perl:*)" "Bash(/usr/bin/node:*)" "Bash(rm:*)" "Bash(pacman -S:*)" "Bash(pacman -R:*)"
   "Bash(pacman -U:*)" "Bash(apt:*)" "Bash(apt-get:*)" "Bash(dnf:*)" "Bash(systemctl start:*)" "Bash(systemctl stop:*)"
   "Bash(systemctl restart:*)" "Bash(systemctl enable:*)" "Bash(systemctl disable:*)")
 
@@ -75,6 +81,35 @@ CLAUDE_RO_DENY=(Edit Write NotebookEdit "Bash(sudo:*)" "Bash(rm:*)" "Bash(pacman
 # hangi kaynaktan gelirse gelsin en sıkı değer uygulanır, kullanıcı/proje ayarı
 # ya da oturum içinde Shift+Tab ile geri açılamaz. Her iki modda da uygulanır.
 CLAUDE_LOCK_SETTINGS='{"permissions":{"disableAutoMode":"disable","disableBypassPermissionsMode":"disable"}}'
+
+# Salt okunur modda yorumlayıcılar bwrap içinde /dev/null ile örtülür: tam yol,
+# bash -c ya da env ile çağrılsalar da çalışmazlar. Kural dosyası ayrıca
+# git yazma işlemlerini ve yorumlayıcıları açık bir mesajla reddeder.
+RO_INTERPRETERS=(git python python2 python3 pypy pypy3 perl ruby node nodejs deno bun php lua luajit tclsh)
+ro_masked_bins() {
+  local d n f
+  for d in /usr/bin /usr/local/bin /bin "$HOME/.local/bin"; do
+    for n in "${RO_INTERPRETERS[@]}"; do
+      for f in "$d/$n" "$d/$n".[0-9]*; do
+        # bwrap sembolik bağ üstüne bağlayamaz: yalnızca gerçek dosya yolu
+        [[ -e $f ]] && readlink -f "$f"
+      done
+    done
+  done | sort -u
+}
+
+# bwrap önekini üretir. Kural klasörü olay klasöründe kurulur (kullanıcının
+# kuralları + ai-sysdoc kuralları) ve ~/.codex/rules üstüne salt okunur bağlanır;
+# diskteki ~/.codex/rules değişmez.
+codex_ro_prefix() {
+  local f
+  printf '%s' 'mkdir -p "$scratch/.codex-rules" && { cp -f "$HOME/.codex/rules/"*.rules "$scratch/.codex-rules/" 2>/dev/null; true; } && '
+  printf 'cp -f %q "$scratch/.codex-rules/zz-ai-sysdoc-readonly.rules" && ' "$LIB_DIR/codex-readonly.rules"
+  printf '%s' 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind "$HOME/.codex" "$HOME/.codex" --bind "$scratch" "$scratch"'
+  printf '%s' ' --ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"'
+  while read -r f; do printf ' --ro-bind /dev/null %q' "$f"; done < <(ro_masked_bins)
+  printf '%s' ' --die-with-parent --new-session '
+}
 
 # Ajan komutunu üretir. $p prompt, $scratch olay klasörü (alt kabukta tanımlı).
 agent_command() {
@@ -99,7 +134,7 @@ agent_command() {
       # oturum içinde "full access"e geçilse bile yalnızca olay klasörü ve
       # ~/.codex yazılabilir kalır. --no-daemon şart: yoksa arayüz bwrap dışındaki
       # ortak app-server'a (/tmp/codex-daemon-*) bağlanır ve komutlar kilit dışında çalışır.
-      if ((ro)); then printf '%s' 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind "$HOME/.codex" "$HOME/.codex" --bind "$scratch" "$scratch" --die-with-parent --new-session codex --no-daemon --sandbox read-only --ask-for-approval on-request -C "$scratch" "$p"'
+      if ((ro)); then codex_ro_prefix; printf '%s' 'codex --no-daemon --sandbox read-only --ask-for-approval on-request -C "$scratch" "$p"'
       else printf '%s' 'codex --sandbox workspace-write --ask-for-approval on-request -C "$scratch" "$p"'; fi ;;
     opencode)
       # opencode izinleri yapılandırma ile verilir: düzenleme ve kabuk her zaman onay ister

@@ -26,7 +26,12 @@ rm -f "$X/LAUNCHED"; run "$X/old" assist
 ok "assist modunda bayrak kontrolü engel değil" '[[ -e $X/LAUNCHED ]]'
 # Codex salt okunur komutu bwrap ile sarılı olmalı
 cmd=$(cd "$ROOT" && MODE=readonly AGENT=codex bash -c 'source lib/agent.sh; agent_command')
-ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == "bwrap --ro-bind / / "* && $cmd == *"codex --no-daemon --sandbox read-only"* ]]'
-cmd=$(cd "$ROOT" && MODE=assist AGENT=codex bash -c 'source lib/agent.sh; agent_command')
-ok "codex assist komutu bwrap kullanmıyor" '[[ $cmd == codex* ]]'
+ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == *"bwrap --ro-bind / / "* && $cmd == *"codex --no-daemon --sandbox read-only"* ]]'
+acmd=$(cd "$ROOT" && MODE=assist AGENT=codex bash -c 'source lib/agent.sh; agent_command')
+ok "codex assist komutu bwrap kullanmıyor" '[[ $acmd == codex* ]]'
+want='--ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"'
+ok "codex salt okunur kural dosyası bağlanıyor" '[[ $cmd == *zz-ai-sysdoc-readonly.rules* && $cmd == *"$want"* ]]'
+ok "codex kural dosyası depoda var" '[[ -f $ROOT/lib/codex-readonly.rules ]]'
+ccmd=$(cd "$ROOT" && MODE=readonly AGENT=claude bash -c 'source lib/agent.sh; agent_command')
+ok "claude salt okunur: git commit ve python yasak" '[[ $ccmd == *"Bash\(git\ commit:\*\)"* && $ccmd == *"Bash\(python3:\*\)"* && $ccmd == *"Bash\(git\ -C:\*\)"* ]]'
 exit $fail

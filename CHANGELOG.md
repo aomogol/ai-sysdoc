@@ -3,6 +3,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 
 ## [Unreleased]
 ### Added
+- 2027-01-01: Readonly modda git yazma işlemleri ve betik yorumlayıcıları (python, perl, node, ruby…) yasak. Claude: `--disallowedTools` kuralları (`git commit`, `git -C`, `python3`, tam yollar). Codex: `lib/codex-readonly.rules` oturum başına `~/.codex/rules` üstüne salt okunur bağlanır, ayrıca git ve yorumlayıcı dosyaları bwrap içinde `/dev/null` ile örtülür; tam yol, `bash -c` ya da `env` ile de çalışmazlar.
 - 2027-01-01: Codex salt okunur modda bubblewrap içinde açılır: dosya sistemi salt okunur, yalnızca olay klasörü ve `~/.codex` yazılabilir. Oturum içinde tam erişime geçilse bile repo ve ev dizini değiştirilemez. Codex `--no-daemon` ile açılır; aksi halde arayüz bwrap dışındaki ortak app-server'a bağlanıp komutları kilit dışında çalıştırır ve özel /tmp yüzünden 30 sn sonra kapanırdı. `bwrap` yoksa salt okunur Codex başlatılmaz, `doctor` bunu bildirir.
 - 2027-01-01: Claude ajanı `--settings` ile `disableAutoMode` ve `disableBypassPermissionsMode` kilitleriyle açılır; oturum içinde Shift+Tab ile auto/bypass moduna geçilemez, `--dangerously-skip-permissions` yok sayılır. `doctor` artık `--settings` desteğini de kontrol eder.
 - 2026-12-31: Kişisel veri denetimi: `tools/check-personal-data.sh` pre-commit kancası (`.githooks`) ve CI adımı. Ev dizini yolları, `/mnt/data`, kişisel e-postalar, anahtar/token kalıpları ve yerelde bu makinenin hostname, machine-id, boot-id ve git e-postasını engeller; değerler depoya yazılmaz.
