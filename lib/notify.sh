@@ -25,7 +25,7 @@ launch_detached() {
 notify_crash() {
   local pid=$1 name=$2 r act tok
   r=$(ask_action "Process crashed: $name" "PID $pid core dump bıraktı."); act=${r%%$'\n'*}; tok=${r#*$'\n'}; tok=${tok%$'\n'}
-  [[ $act == diag ]] && launch_detached ai-sysdoc-crash "$tok" "$SELF" crash "$pid"
+  [[ $act == diag ]] && launch_detached ai-sysdoc-crash "$tok" "${INVOKE:-$SELF}" crash "$pid"
 }
 
 watch_coredumps() {

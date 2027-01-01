@@ -4,8 +4,14 @@ set -euo pipefail
 VERSION="0.1.0"
 SELF="$(readlink -f "$0")"
 LIB_DIR="${AI_SYSDOC_LIB:-$(dirname "$SELF")/../lib}"
+# Alt süreçler çözülmemiş yolla başlatılır (~/.local/bin/ai-sysdoc); böylece
+# günlüğe ve süreç listesine geliştirme deposunun yolu yazılmaz.
+INVOKE=$0; [[ $INVOKE == /* ]] || INVOKE=$(command -v -- "$0" 2>/dev/null || echo "$SELF")
 # Paket kurulumunda $0/../lib = /usr/lib olur; dizinin varlığı değil dosyanın varlığı esas alınır
 [[ -f $LIB_DIR/context.sh ]] || LIB_DIR=/usr/lib/ai-sysdoc
+# Geliştirme kurulumunda kaynak deposu; ajandan gizlenir ve bağlamda maskelenir.
+# Paket kurulumunda (/usr) gizlenecek bir şey yoktur.
+APP_ROOT=$(cd "$LIB_DIR/.." 2>/dev/null && pwd -P); [[ $APP_ROOT == /usr || $APP_ROOT == /usr/* || $APP_ROOT == / ]] && APP_ROOT=
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ai-sysdoc/config"
 AGENT="claude"; TERMINAL="auto"; MODE="readonly"
 # shellcheck disable=SC1090

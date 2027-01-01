@@ -46,8 +46,10 @@ collect_crash() (
 redact() {
   local host; host=$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)
   local mid; mid=$(cat /etc/machine-id 2>/dev/null)
-  RD_HOME=$HOME RD_HOST=$host RD_MID=$mid RD_NET=${REDACT_NET:-1} perl -CSD -pe '
+  RD_APP=${APP_ROOT:-} RD_HOME=$HOME RD_HOST=$host RD_MID=$mid RD_NET=${REDACT_NET:-1} perl -CSD -pe '
     BEGIN { our (%ip, $n4, $n6, %mac, $nm) }
+    my $app = $ENV{RD_APP};
+    s/\Q$app\E/<AI-SYSDOC>/g if length $app > 1;
     my $h = $ENV{RD_HOME};
     s/\Q$h\E/~/g if length $h;
     s/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]{8,}/$1 <REDACTED>/g;

@@ -68,7 +68,7 @@ notify_unit() {
   act=${r%%$'\n'*}; tok=${r#*$'\n'}; tok=${tok%$'\n'}
   # Arka plana (&) atılmamalı: bu fonksiyon ai-sysdoc-unit@ servisinin ana sürecinde çalışır; ana süreç
   # çıkınca systemd servisin cgroup'undaki her şeyi öldürür. systemd-run hemen döner.
-  [[ $act == diag ]] && launch_detached ai-sysdoc-unitdiag "$tok" "$SELF" unit "$u" "--$scope"
+  [[ $act == diag ]] && launch_detached ai-sysdoc-unitdiag "$tok" "${INVOKE:-$SELF}" unit "$u" "--$scope"
   return 0
 }
 

@@ -98,15 +98,22 @@ ro_masked_bins() {
   done | sort -u
 }
 
-# bwrap önekini üretir. Kural klasörü olay klasöründe kurulur (kullanıcının
-# kuralları + ai-sysdoc kuralları) ve ~/.codex/rules üstüne salt okunur bağlanır;
-# diskteki ~/.codex/rules değişmez.
+# Kural klasörünü olay klasöründe kurar: kullanıcının kuralları + ai-sysdoc
+# kuralları. ai-sysdoc yapar, böylece ajanın komut satırında depo yolu görünmez.
+prepare_codex_rules() { # $1 = olay klasörü
+  mkdir -p "$1/.codex-rules" || return 1
+  cp -f "$HOME/.codex/rules/"*.rules "$1/.codex-rules/" 2>/dev/null
+  cp -f "$LIB_DIR/codex-readonly.rules" "$1/.codex-rules/zz-ai-sysdoc-readonly.rules"
+}
+
+# bwrap önekini üretir. Kural klasörü (prepare_codex_rules) ~/.codex/rules
+# üstüne salt okunur bağlanır; diskteki ~/.codex/rules değişmez.
 codex_ro_prefix() {
   local f
-  printf '%s' 'mkdir -p "$scratch/.codex-rules" && { cp -f "$HOME/.codex/rules/"*.rules "$scratch/.codex-rules/" 2>/dev/null; true; } && '
-  printf 'cp -f %q "$scratch/.codex-rules/zz-ai-sysdoc-readonly.rules" && ' "$LIB_DIR/codex-readonly.rules"
   printf '%s' 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind "$HOME/.codex" "$HOME/.codex" --bind "$scratch" "$scratch"'
   printf '%s' ' --ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"'
+  # Geliştirme deposu boş tmpfs ile örtülür: içerik okunamaz, yazılamaz
+  [[ -n ${APP_ROOT:-} ]] && printf ' --tmpfs %q' "$APP_ROOT"
   while read -r f; do printf ' --ro-bind /dev/null %q' "$f"; done < <(ro_masked_bins)
   printf '%s' ' --die-with-parent --new-session '
 }
@@ -122,6 +129,10 @@ agent_command() {
         printf ' --settings %q' "$CLAUDE_LOCK_SETTINGS"
         printf ' --allowedTools'; printf ' %q' "${CLAUDE_RO_ALLOW[@]}"
         printf ' --disallowedTools'; printf ' %q' "${CLAUDE_RO_DENY[@]}"
+        # Geliştirme deposu: okuma ve arama da yasak (yazma zaten yasak)
+        if [[ -n ${APP_ROOT:-} ]]; then
+          local t; for t in Read Grep Glob Edit Write; do printf ' %q' "$t(/${APP_ROOT}/**)"; done
+        fi
         printf '%s' ' -- "$p"'
       else
         printf '%s' 'claude --permission-mode manual --add-dir "$scratch"'
@@ -157,6 +168,9 @@ run_agent() {
     return 1
   fi
   SCRATCH=$(prepare_workdir); cd "$WORK_DIR" || return 1
+  if [[ $AGENT == codex && $MODE == readonly ]]; then
+    prepare_codex_rules "$SCRATCH" || { echo "Codex kural dosyası kurulamadı" >&2; return 1; }
+  fi
   local f; f=$(mktemp --suffix=.md /tmp/ai-sysdoc.XXXXXX)
   build_prompt "$1" >"$f"
   # Prompt okunur okunmaz dosya silinir; ajan ne kadar açık kalırsa kalsın /tmp'de iz kalmaz.

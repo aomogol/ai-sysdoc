@@ -30,8 +30,20 @@ ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == *"bwrap --ro-bind
 acmd=$(cd "$ROOT" && MODE=assist AGENT=codex bash -c 'source lib/agent.sh; agent_command')
 ok "codex assist komutu bwrap kullanmıyor" '[[ $acmd == codex* ]]'
 want='--ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"'
-ok "codex salt okunur kural dosyası bağlanıyor" '[[ $cmd == *zz-ai-sysdoc-readonly.rules* && $cmd == *"$want"* ]]'
+ok "codex salt okunur kural dosyası bağlanıyor" '[[ $cmd == *"$want"* ]]'
 ok "codex kural dosyası depoda var" '[[ -f $ROOT/lib/codex-readonly.rules ]]'
 ccmd=$(cd "$ROOT" && MODE=readonly AGENT=claude bash -c 'source lib/agent.sh; agent_command')
 ok "claude salt okunur: git commit ve python yasak" '[[ $ccmd == *"Bash\(git\ commit:\*\)"* && $ccmd == *"Bash\(python3:\*\)"* && $ccmd == *"Bash\(git\ -C:\*\)"* ]]'
+mkdir -p "$X/sc"; (cd "$ROOT" && LIB_DIR=$ROOT/lib HOME=$X bash -c "source lib/agent.sh; prepare_codex_rules '$X/sc'")
+ok "prepare_codex_rules kural dosyasını kopyalıyor" '[[ -f $X/sc/.codex-rules/zz-ai-sysdoc-readonly.rules ]]'
+# Depo yolu gizleme (APP_ROOT)
+hcmd=$(cd "$ROOT" && APP_ROOT=/opt/dev/ai-sysdoc MODE=readonly AGENT=codex bash -c 'source lib/agent.sh; agent_command')
+ok "codex: depo tmpfs ile örtülüyor" '[[ $hcmd == *"--tmpfs /opt/dev/ai-sysdoc"* ]]'
+ok "codex: komut satırında lib yolu yok" '[[ $hcmd != *"/lib/codex-readonly.rules"* ]]'
+hcmd=$(cd "$ROOT" && APP_ROOT=/opt/dev/ai-sysdoc MODE=readonly AGENT=claude bash -c 'source lib/agent.sh; agent_command')
+ok "claude: depoyu okuma yasak" '[[ $hcmd == *"Read\(//opt/dev/ai-sysdoc/\*\*\)"* ]]'
+hcmd=$(cd "$ROOT" && APP_ROOT='' MODE=readonly AGENT=codex bash -c 'source lib/agent.sh; agent_command')
+ok "paket kurulumunda örtme yok" '[[ $hcmd != *"--tmpfs /opt"* ]]'
+red=$(cd "$ROOT" && APP_ROOT=/opt/dev/ai-sysdoc bash -c 'source lib/context.sh; echo "Started /opt/dev/ai-sysdoc/bin/ai-sysdoc crash 1" | redact')
+ok "bağlamda depo yolu maskeleniyor" '[[ $red == "Started <AI-SYSDOC>/bin/ai-sysdoc crash 1" ]]'
 exit $fail
