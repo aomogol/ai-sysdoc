@@ -24,4 +24,9 @@ ok "bayrakları tam claude ile ajan başlatılıyor" '[[ $rc -eq 0 && -e $X/LAUN
 ok "uygun sürüm önbelleğe alınıyor" '[[ -f $X/cache/ai-sysdoc/flags2-claude-9.9.9.ok ]]'
 rm -f "$X/LAUNCHED"; run "$X/old" assist
 ok "assist modunda bayrak kontrolü engel değil" '[[ -e $X/LAUNCHED ]]'
+# Codex salt okunur komutu bwrap ile sarılı olmalı
+cmd=$(cd "$ROOT" && MODE=readonly AGENT=codex bash -c 'source lib/agent.sh; agent_command')
+ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == "bwrap --ro-bind / / "* && $cmd == *"codex --sandbox read-only"* ]]'
+cmd=$(cd "$ROOT" && MODE=assist AGENT=codex bash -c 'source lib/agent.sh; agent_command')
+ok "codex assist komutu bwrap kullanmıyor" '[[ $cmd == codex* ]]'
 exit $fail

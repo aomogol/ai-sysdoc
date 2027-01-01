@@ -94,7 +94,11 @@ agent_command() {
         printf '%s' ' -- "$p"'
       fi ;;
     codex)
-      if ((ro)); then printf '%s' 'codex --sandbox read-only --ask-for-approval on-request -C "$scratch" "$p"'
+      # Codex'te oturum başına mod kilidi yok (requirements.toml sistem geneli).
+      # Salt okunur modda dosya sistemi bubblewrap ile salt okunur bağlanır:
+      # oturum içinde "full access"e geçilse bile yalnızca olay klasörü ve
+      # ~/.codex yazılabilir kalır.
+      if ((ro)); then printf '%s' 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind "$HOME/.codex" "$HOME/.codex" --bind "$scratch" "$scratch" --die-with-parent --new-session codex --sandbox read-only --ask-for-approval on-request -C "$scratch" "$p"'
       else printf '%s' 'codex --sandbox workspace-write --ask-for-approval on-request -C "$scratch" "$p"'; fi ;;
     opencode)
       # opencode izinleri yapılandırma ile verilir: düzenleme ve kabuk her zaman onay ister

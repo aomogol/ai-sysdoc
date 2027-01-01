@@ -14,6 +14,7 @@ optdepends=('gdb: backtrace in crash context'
             'debuginfod: symbol information for backtraces'
             'claude-code: Claude Code agent'
             'openai-codex: Codex agent'
+            'bubblewrap: read-only filesystem for the Codex agent in readonly mode'
             'opencode: OpenCode agent'
             'ollama: local model agent')
 provides=("$_pkgname")

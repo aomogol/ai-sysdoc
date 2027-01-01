@@ -40,6 +40,7 @@ agent_missing_flags() {
       grep -q -- '--add-dir' <<<"$h" || echo "--add-dir" ;;
     codex)
       h=$("$(agent_bin codex)" --help 2>&1) || true
+      command -v bwrap >/dev/null || echo "bwrap (bubblewrap paketi)"
       grep -q -- '--sandbox' <<<"$h" || echo "--sandbox"
       grep -q 'read-only' <<<"$h" || echo "--sandbox read-only"
       grep -q -- '--ask-for-approval' <<<"$h" || echo "--ask-for-approval"
@@ -52,6 +53,8 @@ agent_missing_flags() {
 # Sonuç ajan+sürüm başına önbelleğe alınır, her çökmede --help çalıştırılmaz.
 readonly_flags_ok() {
   [[ $AGENT == claude || $AGENT == codex ]] || return 0
+  # bwrap sonradan kaldırılabilir: önbellekten önce her seferinde bakılır
+  [[ $AGENT == codex ]] && ! command -v bwrap >/dev/null && return 1
   local v; v=$(agent_version "$AGENT"); [[ -n $v ]] || return 1
   local c="${XDG_CACHE_HOME:-$HOME/.cache}/ai-sysdoc/flags2-$AGENT-$v.ok"
   [[ -f $c ]] && return 0
