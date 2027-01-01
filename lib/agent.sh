@@ -4,7 +4,7 @@ SKILL_HINT="sysdoc-diagnose skill'ini kullan."
 build_prompt() {
   local ctx=$1 rule="Hiçbir değişikliği uygulamadan önce kullanıcıdan onay al."
   [[ $MODE == readonly ]] && rule="SALT OKUNUR MOD: hiçbir dosyayı değiştirme, sadece teşhis ve öneri sun."
-  printf '%s\nÇalışma klasörün: %s. Geçici dosyaları yalnızca bu klasöre yaz, $HOME altına dosya oluşturma.\nAşağıdaki Linux hata bağlamını incele, kök nedeni bul, çözüm öner ve gerekiyorsa upstream bug raporu taslağı hazırla. %s\n\n%s\n' "$SKILL_HINT" "${SCRATCH:-$WORK_DIR}" "$rule" "$ctx"
+  printf '%s\nÇalışma klasörün: %s. Geçici dosyaları yalnızca bu klasöre yaz, $HOME altına dosya oluşturma.\nAşağıdaki Linux hata bağlamını incele, kök nedeni bul, çözüm öner ve gerekiyorsa upstream bug raporu taslağı hazırla. %s\nYanıtının en sonuna tek satır yaz: "ÖZET: <kök neden> - <çözüm>" (kişisel veri ve dosya yolu içermesin).\n\n%s\n' "$SKILL_HINT" "${SCRATCH:-$WORK_DIR}" "$rule" "$ctx"
 }
 
 # Varsayılan terminali masaüstü ayarlarından bul. Çıktı: komut + "çalıştır" ayırıcısı.
@@ -168,6 +168,7 @@ P
 
 Durum ve önbellek
   durum             $st/
+  olay geçmişi      ${HISTORY_FILE:-$st/history.tsv}   (HISTORY=0 kapatır; ai-sysdoc history)
   servis damgaları  $rt/unit-stamps/   (oturum kapanınca silinir)
   önbellek          $ca/
 P
@@ -248,9 +249,10 @@ run_agent() {
   # Ajan nasıl kapanırsa kapansın (çıkış, pencere kapatma/HUP, Ctrl+C) olay klasörü silinir:
   # içinde çökme dosyası kopyaları olabilir, onlar parola ve oturum verisi taşıyabilir.
   local qs; qs=$(printf %q "$SCRATCH")
-  local cmd="umask 077; p=\$(cat '$f'); rm -f '$f'; scratch=$qs
+  local cmd
+  cmd="umask 077; p=\$(cat '$f'); rm -f '$f'; scratch=$qs
 exec 9<\"\$scratch/.lock\"; flock 9; trap 'rm -rf -- \"\$scratch\"' EXIT; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
-$run; :"
+$run$( [[ -n ${HIST_KIND:-} ]] && history_ask_snippet "$HIST_KIND" "$HIST_KEY" "${HIST_DETAIL:-}"); :"
   if [[ -t 1 ]]; then bash -c "$cmd"
   else
     local term; term=$(detect_terminal)

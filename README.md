@@ -46,6 +46,14 @@ Katkıda bulunurken kişisel veri kancasını açın: `git config core.hooksPath
 
 Dosyaların nerede tutulduğunu görmek için: `ai-sysdoc paths`.
 
+### Olay geçmişi
+Ajan teşhisin sonunda tek satır `ÖZET:` yazar. Ajan kapanınca terminal bu özeti sorar
+(Enter ile atlanabilir) ve program, sinyal ve tarihle birlikte
+`~/.local/state/ai-sysdoc/history.tsv` dosyasına kaydeder. Aynı program ya da servis
+yeniden sorun çıkarınca son üç kayıt ajana bağlam olarak verilir. Bu, ajanın kendi
+hafızasından bağımsızdır, her ajanla çalışır. `ai-sysdoc history` gösterir,
+`--clear` siler, yapılandırmada `HISTORY=0` kapatır.
+
 ### Başka bir ajan kullanmak
 Claude Code ve Codex yerleşik gelir. Başka bir araç (Gemini CLI, Aider…) için
 `~/.config/ai-sysdoc/agents/<ad>.conf` profili yazıp yapılandırmada `AGENT=<ad>` seçin.

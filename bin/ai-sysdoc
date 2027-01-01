@@ -22,6 +22,8 @@ source "$LIB_DIR/context.sh"
 source "$LIB_DIR/agent.sh"
 # shellcheck source=lib/notify.sh
 source "$LIB_DIR/notify.sh"
+# shellcheck source=lib/history.sh
+source "$LIB_DIR/history.sh"
 # shellcheck source=lib/profiles.sh
 source "$LIB_DIR/profiles.sh"
 # shellcheck source=lib/doctor.sh
@@ -39,6 +41,7 @@ Kullanım: ai-sysdoc <komut> [arg]
   context <pid>   Sadece toplanan bağlamı yazdır
   watch           Coredump izleyicisini çalıştır (servis tarafından)
   config          Etkin yapılandırmayı göster
+  history [--clear]  Olay geçmişini göster (ya da sil)
   agents          Tanımlı ajanları ve salt okunur desteklerini listele
   paths           Ayar, çalışma ve geçici dosya klasörlerini göster
   doctor          Kurulumu ve ajan bayraklarını kontrol et
@@ -48,10 +51,13 @@ U
 
 cmd="${1:-}"; shift || true
 case "$cmd" in
-  crash)   [[ -n ${1:-} ]] || { usage; exit 1; }; run_agent "$(collect_crash "$1" | redact)" ;;
+  crash)   [[ -n ${1:-} ]] || { usage; exit 1; }
+           crash_key "$1"; HIST_KIND=crash
+           run_agent "$(collect_crash "$1" | redact; history_context "$HIST_KEY")" ;;
   unit)    [[ -n ${1:-} ]] || { usage; exit 1; }
            sc=""; [[ ${2:-} == --system ]] && sc=system; [[ ${2:-} == --user ]] && sc=user
-           run_agent "$(collect_unit "$1" "$sc" | redact)" ;;
+           HIST_KIND=unit HIST_KEY=$1 HIST_DETAIL=$(unit_systemctl "${sc:-$(unit_scope "$1")}" show "$1" -p Result --value 2>/dev/null)
+           run_agent "$(collect_unit "$1" "$sc" | redact; history_context "$HIST_KEY")" ;;
   unit-context) [[ -n ${1:-} ]] || { usage; exit 1; }
            sc=""; [[ ${2:-} == --system ]] && sc=system; [[ ${2:-} == --user ]] && sc=user
            collect_unit "$1" "$sc" | redact ;;
@@ -62,6 +68,8 @@ case "$cmd" in
   doctor)  run_doctor ;;
   paths)   show_paths ;;
   agents)  list_agents ;;
+  history) if [[ ${1:-} == add ]]; then shift; history_add "${1:-?}" "${2:-?}" "${3:-}"
+           else show_history "$@"; fi ;;
   config)  echo "AGENT=$AGENT TERMINAL=$TERMINAL MODE=$MODE CONFIG=$CONFIG" ;;
   version) echo "$VERSION" ;;
   *) usage ;;
