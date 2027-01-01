@@ -21,12 +21,12 @@ run "$X/old" readonly; rc=$?
 ok "bayrakları eksik claude ile salt okunur modda ajan başlatılmıyor" '[[ $rc -ne 0 && ! -e $X/LAUNCHED ]]'
 run "$X/new" readonly; rc=$?
 ok "bayrakları tam claude ile ajan başlatılıyor" '[[ $rc -eq 0 && -e $X/LAUNCHED ]]'
-ok "uygun sürüm önbelleğe alınıyor" '[[ -f $X/cache/ai-sysdoc/flags2-claude-9.9.9.ok ]]'
+ok "uygun sürüm önbelleğe alınıyor" '[[ -f $X/cache/ai-sysdoc/flags3-claude-9.9.9.ok ]]'
 rm -f "$X/LAUNCHED"; run "$X/old" assist
 ok "assist modunda bayrak kontrolü engel değil" '[[ -e $X/LAUNCHED ]]'
 # Codex salt okunur komutu bwrap ile sarılı olmalı
 cmd=$(cd "$ROOT" && MODE=readonly AGENT=codex bash -c 'source lib/agent.sh; agent_command')
-ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == "bwrap --ro-bind / / "* && $cmd == *"codex --sandbox read-only"* ]]'
+ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == "bwrap --ro-bind / / "* && $cmd == *"codex --no-daemon --sandbox read-only"* ]]'
 cmd=$(cd "$ROOT" && MODE=assist AGENT=codex bash -c 'source lib/agent.sh; agent_command')
 ok "codex assist komutu bwrap kullanmıyor" '[[ $cmd == codex* ]]'
 exit $fail
