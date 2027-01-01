@@ -35,6 +35,7 @@ agent_missing_flags() {
       grep -q -- '--permission-mode' <<<"$h" || echo "--permission-mode"
       grep -q '"manual"' <<<"$h" || echo "--permission-mode manual"
       grep -q -- '--allowedTools' <<<"$h" || echo "--allowedTools"
+      grep -q -- '--settings' <<<"$h" || echo "--settings"
       grep -q -- '--disallowedTools' <<<"$h" || echo "--disallowedTools"
       grep -q -- '--add-dir' <<<"$h" || echo "--add-dir" ;;
     codex)
@@ -52,7 +53,7 @@ agent_missing_flags() {
 readonly_flags_ok() {
   [[ $AGENT == claude || $AGENT == codex ]] || return 0
   local v; v=$(agent_version "$AGENT"); [[ -n $v ]] || return 1
-  local c="${XDG_CACHE_HOME:-$HOME/.cache}/ai-sysdoc/flags-$AGENT-$v.ok"
+  local c="${XDG_CACHE_HOME:-$HOME/.cache}/ai-sysdoc/flags2-$AGENT-$v.ok"
   [[ -f $c ]] && return 0
   [[ -z $(agent_missing_flags "$AGENT") ]] || return 1
   mkdir -p "${c%/*}" && : >"$c"

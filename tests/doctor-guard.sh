@@ -8,7 +8,7 @@ mkdir "$X/old" "$X/new"
 # Eski/bozuk claude: --permission-mode yok
 printf '#!/bin/sh\ncase "$1" in --version) echo "1.0.0 (Claude Code)";; --help) echo "  --add-dir";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/old/claude"
 # Uygun claude: tüm bayraklar var
-printf '#!/bin/sh\ncase "$1" in --version) echo "9.9.9 (Claude Code)";; --help) printf -- "--permission-mode (choices: \\"manual\\")\\n--allowedTools\\n--disallowedTools\\n--add-dir\\n";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/new/claude"
+printf '#!/bin/sh\ncase "$1" in --version) echo "9.9.9 (Claude Code)";; --help) printf -- "--permission-mode (choices: \\"manual\\")\\n--allowedTools\\n--disallowedTools\\n--settings\\n--add-dir\\n";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/new/claude"
 printf '#!/usr/bin/env bash\nshift; exec "$@"\n' >"$X/old/faketerm"; cp "$X/old/faketerm" "$X/new/"; chmod +x "$X"/*/*
 # Sahte claude bash fonksiyonu olarak tanımlanır: fonksiyonlar PATH'ten önce gelir,
 # böylece ortamda gerçek bir claude olsa bile asla çalıştırılmaz.
@@ -21,7 +21,7 @@ run "$X/old" readonly; rc=$?
 ok "bayrakları eksik claude ile salt okunur modda ajan başlatılmıyor" '[[ $rc -ne 0 && ! -e $X/LAUNCHED ]]'
 run "$X/new" readonly; rc=$?
 ok "bayrakları tam claude ile ajan başlatılıyor" '[[ $rc -eq 0 && -e $X/LAUNCHED ]]'
-ok "uygun sürüm önbelleğe alınıyor" '[[ -f $X/cache/ai-sysdoc/flags-claude-9.9.9.ok ]]'
+ok "uygun sürüm önbelleğe alınıyor" '[[ -f $X/cache/ai-sysdoc/flags2-claude-9.9.9.ok ]]'
 rm -f "$X/LAUNCHED"; run "$X/old" assist
 ok "assist modunda bayrak kontrolü engel değil" '[[ -e $X/LAUNCHED ]]'
 exit $fail

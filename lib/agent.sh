@@ -71,6 +71,11 @@ CLAUDE_RO_DENY=(Edit Write NotebookEdit "Bash(sudo:*)" "Bash(rm:*)" "Bash(pacman
   "Bash(pacman -U:*)" "Bash(apt:*)" "Bash(apt-get:*)" "Bash(dnf:*)" "Bash(systemctl start:*)" "Bash(systemctl stop:*)"
   "Bash(systemctl restart:*)" "Bash(systemctl enable:*)" "Bash(systemctl disable:*)")
 
+# auto ve bypassPermissions modlarını kilitler. Bu anahtarlar "kilit" türündedir:
+# hangi kaynaktan gelirse gelsin en sıkı değer uygulanır, kullanıcı/proje ayarı
+# ya da oturum içinde Shift+Tab ile geri açılamaz. Her iki modda da uygulanır.
+CLAUDE_LOCK_SETTINGS='{"permissions":{"disableAutoMode":"disable","disableBypassPermissionsMode":"disable"}}'
+
 # Ajan komutunu üretir. $p prompt, $scratch olay klasörü (alt kabukta tanımlı).
 agent_command() {
   local ro=0; [[ $MODE == readonly ]] && ro=1
@@ -79,11 +84,14 @@ agent_command() {
       if ((ro)); then
         # manual: listede olmayan her araç onay ister; auto/bypass ayarı ezilir
         printf '%s' 'claude --permission-mode manual --add-dir "$scratch"'
+        printf ' --settings %q' "$CLAUDE_LOCK_SETTINGS"
         printf ' --allowedTools'; printf ' %q' "${CLAUDE_RO_ALLOW[@]}"
         printf ' --disallowedTools'; printf ' %q' "${CLAUDE_RO_DENY[@]}"
         printf '%s' ' -- "$p"'
       else
-        printf '%s' 'claude --permission-mode manual --add-dir "$scratch" -- "$p"'
+        printf '%s' 'claude --permission-mode manual --add-dir "$scratch"'
+        printf ' --settings %q' "$CLAUDE_LOCK_SETTINGS"
+        printf '%s' ' -- "$p"'
       fi ;;
     codex)
       if ((ro)); then printf '%s' 'codex --sandbox read-only --ask-for-approval on-request -C "$scratch" "$p"'
