@@ -22,6 +22,8 @@ source "$LIB_DIR/context.sh"
 source "$LIB_DIR/agent.sh"
 # shellcheck source=lib/notify.sh
 source "$LIB_DIR/notify.sh"
+# shellcheck source=lib/profiles.sh
+source "$LIB_DIR/profiles.sh"
 # shellcheck source=lib/doctor.sh
 source "$LIB_DIR/doctor.sh"
 # shellcheck source=lib/unit.sh
@@ -37,6 +39,7 @@ Kullanım: ai-sysdoc <komut> [arg]
   context <pid>   Sadece toplanan bağlamı yazdır
   watch           Coredump izleyicisini çalıştır (servis tarafından)
   config          Etkin yapılandırmayı göster
+  agents          Tanımlı ajanları ve salt okunur desteklerini listele
   paths           Ayar, çalışma ve geçici dosya klasörlerini göster
   doctor          Kurulumu ve ajan bayraklarını kontrol et
   version
@@ -58,6 +61,7 @@ case "$cmd" in
   watch)   watch_coredumps ;;
   doctor)  run_doctor ;;
   paths)   show_paths ;;
+  agents)  list_agents ;;
   config)  echo "AGENT=$AGENT TERMINAL=$TERMINAL MODE=$MODE CONFIG=$CONFIG" ;;
   version) echo "$VERSION" ;;
   *) usage ;;

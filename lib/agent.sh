@@ -108,20 +108,34 @@ prepare_codex_rules() { # $1 = olay klasörü
 
 # bwrap önekini üretir. Kural klasörü (prepare_codex_rules) ~/.codex/rules
 # üstüne salt okunur bağlanır; diskteki ~/.codex/rules değişmez.
-codex_ro_prefix() {
-  local f
-  printf '%s' 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --bind "$HOME/.codex" "$HOME/.codex" --bind "$scratch" "$scratch"'
-  printf '%s' ' --ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"'
+# Genel salt okunur bwrap öneki. $1 = yorumlayıcıları ört (yes|no),
+# geri kalanlar olay klasörü dışında yazılabilir kalacak yollar.
+# BWRAP_EXTRA: yazılabilir bağlardan sonra eklenecek bwrap argümanları (metin).
+bwrap_ro_prefix() {
+  local mask=$1 f d; shift
+  printf '%s' 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp'
+  for d in "$@"; do [[ -e $d ]] && printf ' --bind %q %q' "$d" "$d"; done
+  printf '%s' ' --bind "$scratch" "$scratch"'
+  printf '%s' "${BWRAP_EXTRA:-}"
   # Geliştirme deposu boş tmpfs ile örtülür: içerik okunamaz, yazılamaz
   [[ -n ${APP_ROOT:-} ]] && printf ' --tmpfs %q' "$APP_ROOT"
-  while read -r f; do printf ' --ro-bind /dev/null %q' "$f"; done < <(ro_masked_bins)
+  if [[ $mask == yes ]]; then
+    while read -r f; do printf ' --ro-bind /dev/null %q' "$f"; done < <(ro_masked_bins)
+  fi
   printf '%s' ' --die-with-parent --new-session '
+}
+
+codex_ro_prefix() {
+  BWRAP_EXTRA=' --ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"' bwrap_ro_prefix yes "$HOME/.codex"
 }
 
 # Ajanın dosya düzeni. Ajan her olayda sabit çalışma klasöründe açılır
 # (Claude oturum geçmişi ve otomatik hafızası tek proje altında birikir),
 # olaya ait dosyalar ise kapanınca silinen olay klasöründedir.
 agent_workdir() {
+  if declare -F load_profile >/dev/null && load_profile "$AGENT" 2>/dev/null; then
+    [[ $PF_WORKDIR == scratch ]] && echo "$WORK_DIR/scratch/<olay>" || echo "$WORK_DIR"; return
+  fi
   case "$AGENT" in
     codex) echo "$WORK_DIR/scratch/<olay>  (-C ile)" ;;
     *)     echo "$WORK_DIR" ;;
@@ -169,6 +183,10 @@ reset_claude_local_settings() {
 # Ajan komutunu üretir. $p prompt, $scratch olay klasörü (alt kabukta tanımlı).
 agent_command() {
   local ro=0; [[ $MODE == readonly ]] && ro=1
+  # Kullanıcı profili varsa yerleşik tanımın önüne geçer
+  if declare -F profile_file >/dev/null && [[ -n $(profile_file "$AGENT") ]]; then
+    profile_command; return
+  fi
   case "$AGENT" in
     claude)
       if ((ro)); then
@@ -208,7 +226,11 @@ agent_command() {
 
 run_agent() {
   local run
-  run=$(agent_command) || { echo "Bilinmeyen ajan: $AGENT" >&2; return 1; }
+  local rc=0; run=$(agent_command) || rc=$?
+  if ((rc == 2)); then
+    local msg="$AGENT profili salt okunur modu desteklemiyor (READONLY=none); ajan başlatılmadı. MODE=assist kullanın."
+    echo "$msg" >&2; notify-send -a ai-sysdoc -u critical "ai-sysdoc" "$msg" 2>/dev/null || true; return 1
+  elif ((rc)); then echo "Bilinmeyen ajan ya da geçersiz profil: $AGENT (ai-sysdoc agents)" >&2; return 1; fi
   # Salt okunur modun dayandığı bayraklar bu ajan sürümünde yoksa ajanı kısıtlamasız başlatma
   if [[ $MODE == readonly ]] && declare -F readonly_flags_ok >/dev/null && ! readonly_flags_ok; then
     local msg="$AGENT sürümü salt okunur bayraklarını desteklemiyor; ajan başlatılmadı. Ayrıntı: ai-sysdoc doctor"

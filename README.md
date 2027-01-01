@@ -46,6 +46,13 @@ Katkıda bulunurken kişisel veri kancasını açın: `git config core.hooksPath
 
 Dosyaların nerede tutulduğunu görmek için: `ai-sysdoc paths`.
 
+### Başka bir ajan kullanmak
+Claude Code ve Codex yerleşik gelir. Başka bir araç (Gemini CLI, Aider…) için
+`~/.config/ai-sysdoc/agents/<ad>.conf` profili yazıp yapılandırmada `AGENT=<ad>` seçin.
+Örnekler ve anahtarlar: [`examples/agents/`](examples/agents/). Tanımlı ajanları görmek için
+`ai-sysdoc agents`. Salt okunur modda profil ajanları bubblewrap içinde salt okunur
+dosya sisteminde açılır; `READONLY=none` diyen profil yalnızca `MODE=assist` ile çalışır.
+
 ## Kullanım
 ```bash
 ai-sysdoc crash <pid>      # bir core dump'ı incele

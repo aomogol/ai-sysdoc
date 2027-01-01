@@ -39,6 +39,7 @@ package() {
   cd "$_pkgname"
   install -Dm755 bin/ai-sysdoc "$pkgdir/usr/bin/ai-sysdoc"
   install -Dm644 -t "$pkgdir/usr/lib/ai-sysdoc" lib/*.sh lib/*.rules
+  install -Dm644 -t "$pkgdir/usr/share/doc/$_pkgname/agents" examples/agents/*
   install -Dm644 -t "$pkgdir/usr/lib/systemd/user" systemd/*.service
   sed -i 's#%h/.local/bin#/usr/bin#' "$pkgdir"/usr/lib/systemd/user/ai-sysdoc-{watch,unit@}.service
   install -Dm644 skills/sysdoc-diagnose/SKILL.md "$pkgdir/usr/share/ai-sysdoc/skills/sysdoc-diagnose/SKILL.md"

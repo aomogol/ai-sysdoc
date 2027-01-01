@@ -53,6 +53,12 @@ agent_missing_flags() {
 # run_agent tarafından kullanılır: bayraklar eksikse salt okunur modda ajan başlatılmaz.
 # Sonuç ajan+sürüm başına önbelleğe alınır, her çökmede --help çalıştırılmaz.
 readonly_flags_ok() {
+  # Profil: bwrap gerekiyorsa her seferinde bakılır
+  if declare -F profile_file >/dev/null && [[ -n $(profile_file "$AGENT") ]]; then
+    load_profile "$AGENT" || return 1
+    [[ $PF_READONLY == bwrap ]] && ! command -v bwrap >/dev/null && return 1
+    return 0
+  fi
   [[ $AGENT == claude || $AGENT == codex ]] || return 0
   # bwrap sonradan kaldırılabilir: önbellekten önce her seferinde bakılır
   [[ $AGENT == codex ]] && ! command -v bwrap >/dev/null && return 1
@@ -90,7 +96,13 @@ run_doctor() {
   echo "  AGENT=$AGENT MODE=$MODE TERMINAL=$TERMINAL REDACT_NET=${REDACT_NET:-1}"
   [[ -f $CONFIG ]] && _ok "$CONFIG" || _warn "$CONFIG yok, varsayılanlar kullanılıyor"
   case "$MODE" in readonly|assist) ;; *) _fail "MODE=$MODE geçersiz (readonly|assist)";; esac
-  case "$AGENT" in claude|codex|opencode|ollama) ;; *) _fail "AGENT=$AGENT geçersiz";; esac
+  if [[ -n $(profile_file "$AGENT" 2>/dev/null) ]]; then
+    load_profile "$AGENT"; local pe; pe=$(profile_errors "$AGENT")
+    [[ -z $pe ]] && _ok "AGENT=$AGENT profili: $(profile_file "$AGENT")" || while read -r l; do _fail "profil $AGENT: $l"; done <<<"$pe"
+    [[ $MODE == readonly && $PF_READONLY == none ]] && _fail "profil $AGENT READONLY=none: MODE=readonly ile açılmaz"
+  else
+    case "$AGENT" in claude|codex|opencode|ollama) ;; *) _fail "AGENT=$AGENT geçersiz: yerleşik değil ve $PROFILE_DIR/$AGENT.conf yok";; esac
+  fi
 
   echo; echo "Bağımlılıklar"
   local d

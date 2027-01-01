@@ -54,5 +54,7 @@ jobs:
         run: timeout 120 tests/doctor-guard.sh
       - name: tests/unit-onfailure.sh
         run: tests/unit-onfailure.sh
+      - name: tests/profiles.sh
+        run: tests/profiles.sh
       - name: ai-sysdoc version
         run: bin/ai-sysdoc version
