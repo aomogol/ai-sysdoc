@@ -46,4 +46,10 @@ hcmd=$(cd "$ROOT" && APP_ROOT='' MODE=readonly AGENT=codex bash -c 'source lib/a
 ok "paket kurulumunda örtme yok" '[[ $hcmd != *"--tmpfs /opt"* ]]'
 red=$(cd "$ROOT" && APP_ROOT=/opt/dev/ai-sysdoc bash -c 'source lib/context.sh; echo "Started /opt/dev/ai-sysdoc/bin/ai-sysdoc crash 1" | redact')
 ok "bağlamda depo yolu maskeleniyor" '[[ $red == "Started <AI-SYSDOC>/bin/ai-sysdoc crash 1" ]]'
+# paths ve Claude onay sıfırlama
+pout=$(XDG_STATE_HOME=$X/st XDG_CONFIG_HOME=$X/cf "$ROOT/bin/ai-sysdoc" paths 2>&1)
+ok "paths çalışma ve olay klasörünü gösteriyor" '[[ $pout == *"$X/st/ai-sysdoc/work"* && $pout == *"scratch/<tarih-saat-pid>"* ]]'
+mkdir -p "$X/w/.claude"; echo '{}' >"$X/w/.claude/settings.local.json"
+(WORK_DIR=$X/w bash -c "source '$ROOT/lib/agent.sh'; WORK_DIR=$X/w; reset_claude_local_settings")
+ok "Claude kalıcı onayları sıfırlanıyor" '[[ ! -e $X/w/.claude/settings.local.json ]]'
 exit $fail

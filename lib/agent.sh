@@ -118,6 +118,54 @@ codex_ro_prefix() {
   printf '%s' ' --die-with-parent --new-session '
 }
 
+# Ajanın dosya düzeni. Ajan her olayda sabit çalışma klasöründe açılır
+# (Claude oturum geçmişi ve otomatik hafızası tek proje altında birikir),
+# olaya ait dosyalar ise kapanınca silinen olay klasöründedir.
+agent_workdir() {
+  case "$AGENT" in
+    codex) echo "$WORK_DIR/scratch/<olay>  (-C ile)" ;;
+    *)     echo "$WORK_DIR" ;;
+  esac
+}
+
+show_paths() {
+  local st="${XDG_STATE_HOME:-$HOME/.local/state}/ai-sysdoc"
+  local rt="${XDG_RUNTIME_DIR:-/tmp}/ai-sysdoc"
+  local ca="${XDG_CACHE_HOME:-$HOME/.cache}/ai-sysdoc"
+  local slug; slug=$(printf '%s' "$WORK_DIR" | sed 's#[^A-Za-z0-9]#-#g')
+  cat <<P
+Ayarlar
+  yapılandırma      $CONFIG
+  sessize alınanlar ${MUTE_FILE:-${CONFIG%/*}/mute}
+
+Ajan ($AGENT, MODE=$MODE)
+  açıldığı klasör   $(agent_workdir)
+  olay klasörü      $WORK_DIR/scratch/<tarih-saat-pid>/   (700; ajan kapanınca silinir)
+  prompt dosyası    /tmp/ai-sysdoc.XXXXXX.md   (okunur okunmaz silinir)
+P
+  [[ $AGENT == claude ]] && cat <<P
+  Claude geçmişi    $HOME/.claude/projects/$slug/   (Claude'a ait; ai-sysdoc silmez)
+  Claude onayları   $WORK_DIR/.claude/settings.local.json   (her açılışta sıfırlanır)
+P
+  [[ $AGENT == codex ]] && cat <<P
+  Codex geçmişi     $HOME/.codex/sessions/   (Codex'e ait; ai-sysdoc silmez)
+P
+  cat <<P
+
+Durum ve önbellek
+  durum             $st/
+  servis damgaları  $rt/unit-stamps/   (oturum kapanınca silinir)
+  önbellek          $ca/
+P
+}
+
+# Claude "bir daha sorma" onaylarını çalışma klasörünün .claude/settings.local.json
+# dosyasına yazar ve sonraki olaylarda uygular. Salt okunur garantinin olaydan
+# olaya gevşememesi için her açılıştan önce silinir.
+reset_claude_local_settings() {
+  rm -f -- "$WORK_DIR/.claude/settings.local.json"
+}
+
 # Ajan komutunu üretir. $p prompt, $scratch olay klasörü (alt kabukta tanımlı).
 agent_command() {
   local ro=0; [[ $MODE == readonly ]] && ro=1
@@ -168,6 +216,7 @@ run_agent() {
     return 1
   fi
   SCRATCH=$(prepare_workdir); cd "$WORK_DIR" || return 1
+  [[ $AGENT == claude ]] && reset_claude_local_settings
   if [[ $AGENT == codex && $MODE == readonly ]]; then
     prepare_codex_rules "$SCRATCH" || { echo "Codex kural dosyası kurulamadı" >&2; return 1; }
   fi

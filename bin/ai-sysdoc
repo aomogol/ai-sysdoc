@@ -37,6 +37,7 @@ Kullanım: ai-sysdoc <komut> [arg]
   context <pid>   Sadece toplanan bağlamı yazdır
   watch           Coredump izleyicisini çalıştır (servis tarafından)
   config          Etkin yapılandırmayı göster
+  paths           Ayar, çalışma ve geçici dosya klasörlerini göster
   doctor          Kurulumu ve ajan bayraklarını kontrol et
   version
 U
@@ -56,6 +57,7 @@ case "$cmd" in
   context) [[ -n ${1:-} ]] || { usage; exit 1; }; collect_crash "$1" | redact ;;
   watch)   watch_coredumps ;;
   doctor)  run_doctor ;;
+  paths)   show_paths ;;
   config)  echo "AGENT=$AGENT TERMINAL=$TERMINAL MODE=$MODE CONFIG=$CONFIG" ;;
   version) echo "$VERSION" ;;
   *) usage ;;

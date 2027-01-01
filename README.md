@@ -44,6 +44,8 @@ Ajana giden bağlamda IP ve MAC adresleri, makine adı, Machine ID, e-posta adre
 
 Katkıda bulunurken kişisel veri kancasını açın: `git config core.hooksPath .githooks`. Bilinçli istisna satırlarına `pii-ok` ekleyin.
 
+Dosyaların nerede tutulduğunu görmek için: `ai-sysdoc paths`.
+
 ## Kullanım
 ```bash
 ai-sysdoc crash <pid>      # bir core dump'ı incele

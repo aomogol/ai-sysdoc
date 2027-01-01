@@ -61,6 +61,8 @@ readonly_flags_ok() {
   [[ -f $c ]] && return 0
   [[ -z $(agent_missing_flags "$AGENT") ]] || return 1
   mkdir -p "${c%/*}" && : >"$c"
+  # eski biçim ve eski sürüm önbellekleri birikmesin
+  find "${c%/*}" -maxdepth 1 -name "flags*-$AGENT-*.ok" ! -name "${c##*/}" -delete 2>/dev/null || true
 }
 
 doctor_agent() {
