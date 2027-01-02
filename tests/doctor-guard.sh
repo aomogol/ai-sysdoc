@@ -69,4 +69,8 @@ else
 fi
 mkdir -p "$X/sc2"; (cd "$ROOT" && LIB_DIR=$ROOT/lib HOME=$X MODE=assist bash -c "source lib/agent.sh; prepare_codex_rules '$X/sc2'")
 ok "codex assist: yalnızca tehlike kuralları" '[[ -f $X/sc2/.codex-rules/zz-ai-sysdoc-danger.rules && ! -e $X/sc2/.codex-rules/zz-ai-sysdoc-readonly.rules ]]'
+rc2=$(cd "$ROOT" && MODE=readonly AGENT=claude bash -c 'source lib/agent.sh; agent_command')
+ok "claude readonly: Bash sandbox açık, dışarıda yeniden deneme kapalı" '[[ $rc2 == *sandbox* && $rc2 == *allowUnsandboxedCommands*false* && $rc2 == *failIfUnavailable*true* ]]'
+ac2=$(cd "$ROOT" && MODE=assist AGENT=claude bash -c 'source lib/agent.sh; agent_command')
+ok "claude assist: sandbox yok" '[[ $ac2 != *sandbox* ]]'
 exit $fail

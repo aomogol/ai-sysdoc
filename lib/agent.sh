@@ -120,6 +120,12 @@ CLAUDE_RO_DENY=(Edit Write NotebookEdit "${CLAUDE_DANGER[@]}" "Bash(pkexec:*)"
 # hangi kaynaktan gelirse gelsin en sıkı değer uygulanır, kullanıcı/proje ayarı
 # ya da oturum içinde Shift+Tab ile geri açılamaz. Her iki modda da uygulanır.
 CLAUDE_LOCK_SETTINGS='{"permissions":{"disableAutoMode":"disable","disableBypassPermissionsMode":"disable"}}'
+# Salt okunur modda ek olarak Claude'un Bash sandbox'ı: kabuk komutları yalnızca
+# çalışma klasörüne (ai-sysdoc'un kendi durum klasörü), olay klasörüne (--add-dir)
+# ve Claude'un geçici klasörüne yazabilir; onay verilse bile ev dizini ve sistem
+# yazılamaz. allowUnsandboxedCommands=false: sandbox dışında yeniden deneme yok.
+# failIfUnavailable: sandbox kurulamıyorsa (bwrap/socat yok) korumasız çalışmaz.
+CLAUDE_RO_SETTINGS='{"permissions":{"disableAutoMode":"disable","disableBypassPermissionsMode":"disable"},"sandbox":{"enabled":true,"failIfUnavailable":true,"allowUnsandboxedCommands":false}}'
 
 # Salt okunur modda yorumlayıcılar bwrap içinde /dev/null ile örtülür: tam yol,
 # bash -c ya da env ile çağrılsalar da çalışmazlar. Kural dosyası ayrıca
@@ -235,7 +241,7 @@ agent_command() {
       if ((ro)); then
         # manual: listede olmayan her araç onay ister; auto/bypass ayarı ezilir
         printf '%s' 'claude --permission-mode manual --add-dir "$scratch"'
-        printf ' --settings %q' "$CLAUDE_LOCK_SETTINGS"
+        printf ' --settings %q' "$CLAUDE_RO_SETTINGS"
         printf ' --allowedTools'; printf ' %q' "${CLAUDE_RO_ALLOW[@]}"
         printf ' --disallowedTools'; printf ' %q' "${CLAUDE_RO_DENY[@]}"
         # Geliştirme deposu: okuma ve arama da yasak (yazma zaten yasak)

@@ -36,6 +36,10 @@ agent_missing_flags() {
       grep -q '"manual"' <<<"$h" || echo "--permission-mode manual"
       grep -q -- '--allowedTools' <<<"$h" || echo "--allowedTools"
       grep -q -- '--settings' <<<"$h" || echo "--settings"
+      if [[ ${MODE:-} == readonly ]]; then
+        command -v bwrap >/dev/null || echo "bwrap (bubblewrap paketi, Claude sandbox)"
+        command -v socat >/dev/null || echo "socat (Claude sandbox)"
+      fi
       grep -q -- '--disallowedTools' <<<"$h" || echo "--disallowedTools"
       grep -q -- '--add-dir' <<<"$h" || echo "--add-dir" ;;
     codex)
@@ -62,6 +66,8 @@ readonly_flags_ok() {
   [[ $AGENT == claude || $AGENT == codex ]] || return 0
   # bwrap sonradan kaldırılabilir: önbellekten önce her seferinde bakılır
   [[ $AGENT == codex ]] && ! command -v bwrap >/dev/null && return 1
+  # Claude salt okunur sandbox'ı bwrap ve socat ister (yoksa failIfUnavailable başlatmaz)
+  [[ $AGENT == claude && $MODE == readonly ]] && { command -v bwrap >/dev/null && command -v socat >/dev/null || return 1; }
   local v; v=$(agent_version "$AGENT"); [[ -n $v ]] || return 1
   local c="${XDG_CACHE_HOME:-$HOME/.cache}/ai-sysdoc/flags3-$AGENT-$v.ok"
   [[ -f $c ]] && return 0
