@@ -17,7 +17,7 @@ Linux'ta çöken programları ve başarısız systemd servislerini yakalayıp, t
 
 Arch Linux / CachyOS (AUR):
 ```bash
-yay -S ai-sysdoc-git        # veya paru -S ai-sysdoc-git
+yay -S ai-sysdoc            # kararlı sürüm; en son kod için: ai-sysdoc-git
 systemctl --user enable --now ai-sysdoc-watch.service
 ai-sysdoc doctor
 ```

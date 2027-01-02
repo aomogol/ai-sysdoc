@@ -2,6 +2,8 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: SemVer.
 
 ## [Unreleased]
+### Added
+- 2027-01-02: AUR'da sabit sürüm paketi [`ai-sysdoc`](https://aur.archlinux.org/packages/ai-sysdoc) (etiket arşivi + sha256); `ai-sysdoc-git` en son kod için kalır. README kurulumu sabit paketi önerir.
 
 ## [0.2.0] - 2027-01-02
 ### Added
