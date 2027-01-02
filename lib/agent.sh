@@ -87,17 +87,34 @@ CLAUDE_DANGER=("Bash(sudo:*)" "Bash(su:*)" "Bash(doas:*)" "Bash(run0:*)"
   "Bash(systemctl isolate:*)" "Bash(systemctl rescue:*)" "Bash(systemctl emergency:*)" "Bash(systemctl soft-reboot:*)"
   "Bash(git push:*)" "Bash(git commit:*)" "Bash(git reset:*)" "Bash(git clean:*)" "Bash(git filter-branch:*)"
   "Bash(git filter-repo:*)" "Bash(git -C:*)" "Bash(git --git-dir:*)" "Bash(git -c:*)")
-# Salt okunur mod: yukarıdakilere ek olarak düzenleme, git yazma, yorumlayıcılar ve
-# paket işlemleri yasak. rm, mkdir, systemctl --user start gibi komutlar yasak değil,
-# onay ister: teşhisi doğrulayan küçük testler çalışabilsin.
-CLAUDE_RO_DENY=(Edit Write NotebookEdit "${CLAUDE_DANGER[@]}"
+# Salt okunur mod = teşhis ve doğrulama testleri serbest (onayla), kalıcı değişiklik yok.
+# Tehlikeli komutlara ek olarak yasak olanlar:
+#  - dosya düzenleme araçları
+#  - root ile her şey (pkexec): sistem geneline kalıcı dokunur
+#  - paket kurma/kaldırma/güncelleme (root'suz denemeler zaten başarısız olur,
+#    ama kullanıcı paket yöneticileri de var: pip, npm -g, cargo, flatpak)
+#  - kalıcı servis değişikliği: enable/disable/mask/edit/set-default
+#    (start/stop/restart geçicidir, onayla serbest)
+#  - git depo yazma işlemleri
+# Yorumlayıcılar (python, perl…) yasak değil, onay ister: teşhiste sık gerekir.
+# Sorgular (pacman -Si/-Qi, apt show, systemctl status) serbesttir: Claude'un
+# "x:*" kuralı kelime sınırıyla eşleşir, "pacman -S:*" -Si'yi kapsamaz.
+CLAUDE_RO_DENY=(Edit Write NotebookEdit "${CLAUDE_DANGER[@]}" "Bash(pkexec:*)"
+  "Bash(pacman -S:*)" "Bash(pacman -Sy:*)" "Bash(pacman -Syu:*)" "Bash(pacman -Syyu:*)" "Bash(pacman -Su:*)"
+  "Bash(pacman -R:*)" "Bash(pacman -Rs:*)" "Bash(pacman -Rns:*)" "Bash(pacman -Rdd:*)" "Bash(pacman -U:*)"
+  "Bash(yay:*)" "Bash(paru:*)"
+  "Bash(apt install:*)" "Bash(apt remove:*)" "Bash(apt purge:*)" "Bash(apt upgrade:*)" "Bash(apt full-upgrade:*)" "Bash(apt autoremove:*)"
+  "Bash(apt-get install:*)" "Bash(apt-get remove:*)" "Bash(apt-get purge:*)" "Bash(apt-get upgrade:*)" "Bash(apt-get dist-upgrade:*)"
+  "Bash(dnf install:*)" "Bash(dnf remove:*)" "Bash(dnf upgrade:*)" "Bash(dnf erase:*)" "Bash(zypper install:*)" "Bash(zypper remove:*)"
+  "Bash(flatpak install:*)" "Bash(flatpak uninstall:*)" "Bash(flatpak update:*)" "Bash(snap install:*)" "Bash(snap remove:*)"
+  "Bash(pip install:*)" "Bash(pip3 install:*)" "Bash(pip uninstall:*)" "Bash(pipx install:*)" "Bash(npm install -g:*)" "Bash(npm i -g:*)" "Bash(cargo install:*)"
+  "Bash(systemctl enable:*)" "Bash(systemctl disable:*)" "Bash(systemctl mask:*)" "Bash(systemctl unmask:*)" "Bash(systemctl edit:*)"
+  "Bash(systemctl set-default:*)" "Bash(systemctl revert:*)" "Bash(systemctl preset:*)"
+  "Bash(systemctl --user enable:*)" "Bash(systemctl --user disable:*)" "Bash(systemctl --user mask:*)" "Bash(systemctl --user unmask:*)"
+  "Bash(systemctl --user edit:*)" "Bash(systemctl --user revert:*)"
+  "Bash(crontab -e:*)" "Bash(crontab -r:*)" "Bash(chsh:*)" "Bash(passwd:*)" "Bash(usermod:*)"
   "Bash(git merge:*)" "Bash(git rebase:*)" "Bash(git cherry-pick:*)" "Bash(git am:*)" "Bash(git apply:*)"
-  "Bash(git tag:*)" "Bash(git checkout:*)" "Bash(git switch:*)" "Bash(git restore:*)" "Bash(git stash:*)"
-  "Bash(python:*)" "Bash(python3:*)" "Bash(python2:*)" "Bash(perl:*)" "Bash(ruby:*)" "Bash(node:*)"
-  "Bash(deno:*)" "Bash(bun:*)" "Bash(php:*)" "Bash(lua:*)" "Bash(env python:*)" "Bash(env python3:*)"
-  "Bash(/usr/bin/python:*)" "Bash(/usr/bin/python3:*)" "Bash(/usr/bin/perl:*)" "Bash(/usr/bin/node:*)"
-  "Bash(pacman -S:*)" "Bash(pacman -R:*)" "Bash(pacman -U:*)" "Bash(pkexec pacman:*)"
-  "Bash(apt:*)" "Bash(apt-get:*)" "Bash(dnf:*)" "Bash(pkexec apt:*)" "Bash(pkexec apt-get:*)" "Bash(pkexec dnf:*)")
+  "Bash(git tag:*)" "Bash(git checkout:*)" "Bash(git switch:*)" "Bash(git restore:*)" "Bash(git stash:*)")
 
 # auto ve bypassPermissions modlarını kilitler. Bu anahtarlar "kilit" türündedir:
 # hangi kaynaktan gelirse gelsin en sıkı değer uygulanır, kullanıcı/proje ayarı
@@ -150,7 +167,8 @@ bwrap_ro_prefix() {
 }
 
 codex_ro_prefix() {
-  BWRAP_EXTRA=' --ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"' bwrap_ro_prefix yes "$HOME/.codex"
+  # Yorumlayıcılar örtülmez: dosya sistemi salt okunur, kalıcı değişiklik zaten olamaz.
+  BWRAP_EXTRA=' --ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"' bwrap_ro_prefix no "$HOME/.codex"
 }
 
 # Ajanın dosya düzeni. Ajan her olayda sabit çalışma klasöründe açılır

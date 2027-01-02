@@ -1,6 +1,12 @@
-# ai-sysdoc salt okunur mod: Codex bu komutları hiç çalıştırmaz (onay da istenmez).
-# bwrap içinde ~/.codex/rules yerine bağlanır; kullanıcının kuralları da yanına kopyalanır.
-prefix_rule(pattern=["git", ["commit", "push", "merge", "rebase", "reset", "cherry-pick", "am", "apply", "tag", "checkout", "switch", "restore", "stash"]], decision="forbidden", justification="ai-sysdoc readonly: git yazma işlemleri yasak")
-prefix_rule(pattern=[["/usr/bin/git", "/usr/local/bin/git"], ["commit", "push", "merge", "rebase", "reset", "cherry-pick", "am", "apply", "tag", "checkout", "switch", "restore", "stash"]], decision="forbidden", justification="ai-sysdoc readonly: git yazma işlemleri yasak")
-prefix_rule(pattern=[["python", "python3", "python2", "pypy3", "perl", "ruby", "node", "deno", "bun", "php", "lua"]], decision="forbidden", justification="ai-sysdoc readonly: betik yorumlayıcıları yasak")
-prefix_rule(pattern=[["/usr/bin/python", "/usr/bin/python3", "/usr/bin/perl", "/usr/bin/ruby", "/usr/bin/node", "/usr/local/bin/python3"]], decision="forbidden", justification="ai-sysdoc readonly: betik yorumlayıcıları yasak")
+# ai-sysdoc salt okunur mod (codex-danger.rules'a ek). Dosya sistemi bwrap ile zaten
+# salt okunur; bu kurallar kalıcı değişiklik girişimlerini açık bir mesajla reddeder.
+# Yorumlayıcılar ve geçici işlemler (systemctl --user start/stop/restart) onayla serbest.
+prefix_rule(pattern=["pkexec"], decision="forbidden", justification="ai-sysdoc readonly: root işlemleri yasak, öneri olarak yaz")
+prefix_rule(pattern=[["pacman", "yay", "paru"], ["-S", "-Sy", "-Syu", "-Syyu", "-Su", "-R", "-Rs", "-Rns", "-Rdd", "-U"]], decision="forbidden", justification="ai-sysdoc readonly: paket değişikliği yasak")
+prefix_rule(pattern=[["apt", "apt-get", "dnf", "zypper"], ["install", "remove", "purge", "upgrade", "full-upgrade", "dist-upgrade", "autoremove", "erase"]], decision="forbidden", justification="ai-sysdoc readonly: paket değişikliği yasak")
+prefix_rule(pattern=[["flatpak", "snap"], ["install", "uninstall", "remove", "update"]], decision="forbidden", justification="ai-sysdoc readonly: paket değişikliği yasak")
+prefix_rule(pattern=[["pip", "pip3", "pipx", "cargo"], ["install", "uninstall"]], decision="forbidden", justification="ai-sysdoc readonly: paket değişikliği yasak")
+prefix_rule(pattern=["npm", ["install", "i"], "-g"], decision="forbidden", justification="ai-sysdoc readonly: paket değişikliği yasak")
+prefix_rule(pattern=["systemctl", ["enable", "disable", "mask", "unmask", "edit", "set-default", "revert", "preset"]], decision="forbidden", justification="ai-sysdoc readonly: kalıcı servis değişikliği yasak")
+prefix_rule(pattern=["systemctl", "--user", ["enable", "disable", "mask", "unmask", "edit", "revert"]], decision="forbidden", justification="ai-sysdoc readonly: kalıcı servis değişikliği yasak")
+prefix_rule(pattern=["git", ["merge", "rebase", "cherry-pick", "am", "apply", "tag", "checkout", "switch", "restore", "stash"]], decision="forbidden", justification="ai-sysdoc readonly: git yazma işlemleri yasak")

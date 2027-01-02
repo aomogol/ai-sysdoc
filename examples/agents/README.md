@@ -12,7 +12,7 @@ profil hatalarını gösterir.
 | `READONLY` | `bwrap` \| `none` | `bwrap`: dosya sistemi salt okunur, yalnızca olay klasörü ve `RW_PATHS` yazılabilir. `none`: readonly modda açılmaz |
 | `WORKDIR` | `scratch` \| `work` | Ajanın açıldığı klasör |
 | `RW_PATHS` | `~/.a:~/.b` | Ajanın kendi ayar/önbellek klasörleri |
-| `MASK_INTERPRETERS` | `yes` \| `no` | git, python, node… bwrap içinde örtülsün mü. Ajan kendisi python/node ise `no` |
+| `MASK_INTERPRETERS` | `no` (varsayılan) \| `yes` | git, python, node… bwrap içinde örtülsün mü. Dosya sistemi zaten salt okunur olduğu için genelde gerekmez; ajan kendisi python/node ise `yes` yapmayın |
 
 Yer tutucular: `{prompt}` prompt metni, `{prompt_file}` prompt dosyası, `{scratch}` olay klasörü.
 

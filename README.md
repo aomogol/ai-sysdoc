@@ -40,7 +40,7 @@ Bir servis başarısız olunca bildirim gelir; "Ajanla incele" servis durumu, bi
 ## Güvenlik
 `MODE=assist` (varsayılan) onaylı düzeltme modudur: ajan teşhis eder, düzeltmeyi açıklar ve sen onaylarsan aynı oturumda kendisi uygular. Her komut ve dosya değişikliği onay ister; root gereken komutlar `pkexec` ile çalışır, yani KDE/GNOME parola penceresinde ayrıca onaylarsın. Değiştirdiği dosyaların yedeğini alır. Geri dönüşü olmayan işlemler her modda kesin yasaktır: `sudo`, disk ve bölüm araçları (`dd`, `mkfs`, `wipefs`, `parted`…), kök ya da ev dizinini silmek, yeniden başlatma ve kapatma, `git push/commit/reset`.
 
-`MODE=readonly` yalnızca teşhis içindir: dosya düzenleme, paket işlemleri ve yorumlayıcılar da yasaktır, Codex salt okunur dosya sisteminde açılır. `rm`, `mkdir`, `systemctl --user start` gibi komutlar onayla çalışır, böylece teşhisi doğrulayan küçük testler yapılabilir.
+`MODE=readonly` yalnızca teşhis içindir: kalıcı değişiklik yapılamaz. Dosya düzenleme, root (`pkexec`), paket kurma/kaldırma/güncelleme (pacman, apt, dnf, flatpak, pip, npm -g…), kalıcı servis değişikliği (`systemctl enable/disable/mask/edit`) ve git yazma işlemleri yasaktır; Codex salt okunur dosya sisteminde açılır. Teşhisi doğrulayan geçici işlemler onayla serbesttir: `rm`, `mkdir`, `systemctl --user start/stop/restart`, python gibi yorumlayıcılar, `pacman -Si` gibi sorgular.
 
 Ajana giden bağlamda IP ve MAC adresleri, makine adı, Machine ID, e-posta adresleri ve token'lar maskelenir. Aynı değer hep aynı etiketi alır (`<IP-1>`), böylece ajan ilişkileri yine kurabilir. Ağ maskelemesini kapatmak için yapılandırmaya `REDACT_NET=0` ekleyin.
 

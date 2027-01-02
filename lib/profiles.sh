@@ -11,7 +11,7 @@
 #   READONLY=bwrap            # bwrap | none
 #   WORKDIR=scratch           # scratch | work
 #   RW_PATHS=~/.aider:~/.cache/aider   # bwrap içinde yazılabilir kalacak yollar
-#   MASK_INTERPRETERS=yes     # no: ajan kendisi python/node ise
+#   MASK_INTERPRETERS=no      # yes: git/python/node… bwrap içinde örtülür
 #
 # Yer tutucular: {prompt} prompt metni, {prompt_file} prompt dosyası,
 # {scratch} olay klasörü.
@@ -29,7 +29,7 @@ profile_file() {
 # Profili PF_* değişkenlerine okur. Kod çalıştırmaz.
 load_profile() {
   local f; f=$(profile_file "$1") || return 1
-  PF_CMD='' PF_ASSIST_CMD='' PF_READONLY=bwrap PF_WORKDIR=scratch PF_RW_PATHS='' PF_MASK=yes
+  PF_CMD='' PF_ASSIST_CMD='' PF_READONLY=bwrap PF_WORKDIR=scratch PF_RW_PATHS='' PF_MASK=no
   local k v
   while IFS= read -r line || [[ -n $line ]]; do
     line=${line%$'\r'}

@@ -33,7 +33,9 @@ want='--ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"'
 ok "codex salt okunur kural dosyası bağlanıyor" '[[ $cmd == *"$want"* ]]'
 ok "codex kural dosyası depoda var" '[[ -f $ROOT/lib/codex-readonly.rules ]]'
 ccmd=$(cd "$ROOT" && MODE=readonly AGENT=claude bash -c 'source lib/agent.sh; agent_command')
-ok "claude salt okunur: git commit ve python yasak" '[[ $ccmd == *"Bash\(git\ commit:\*\)"* && $ccmd == *"Bash\(python3:\*\)"* && $ccmd == *"Bash\(git\ -C:\*\)"* ]]'
+ok "claude salt okunur: git commit, pkexec, kalıcı servis ve sistem güncellemesi yasak" '[[ $ccmd == *"Bash\(git\ commit:\*\)"* && $ccmd == *"Bash\(pkexec:\*\)"* && $ccmd == *"Bash\(systemctl\ --user\ enable:\*\)"* && $ccmd == *"Bash\(pacman\ -Syu:\*\)"* ]]'
+ok "claude salt okunur: python yasak değil (onay ister)" '[[ $ccmd != *"Bash\(python3:\*\)"* ]]'
+ok "codex salt okunur: yorumlayıcılar örtülmüyor" '[[ $cmd != *"--ro-bind /dev/null"* ]]'
 mkdir -p "$X/sc"; (cd "$ROOT" && LIB_DIR=$ROOT/lib HOME=$X MODE=readonly bash -c "source lib/agent.sh; prepare_codex_rules '$X/sc'")
 ok "prepare_codex_rules kural dosyasını kopyalıyor" '[[ -f $X/sc/.codex-rules/zz-ai-sysdoc-readonly.rules ]]'
 # Depo yolu gizleme (APP_ROOT)
