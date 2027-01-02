@@ -38,7 +38,9 @@ ai-sysdoc onfailure enable --system   # sistem servisleri: yalnızca paketle kur
 Bir servis başarısız olunca bildirim gelir; "Ajanla incele" servis durumu, birim dosyası ve son çalıştırmanın günlüğüyle ajanı açar. Aynı servis için 10 dakikada en fazla bir bildirim gösterilir, `~/.config/ai-sysdoc/mute` dosyasındaki servisler yok sayılır. D-Bus ile başlatılan servisler sayaçsız adla yazılır: `dbus-:1.2-org.kde.KSplash@6.service` için `dbus-org.kde.KSplash.service`.
 
 ## Güvenlik
-`MODE=readonly` (varsayılan) ajanı kendi izin sistemiyle kısıtlar: Claude Code dosya düzenleyemez ve listede olmayan her komut için onay ister, Codex read-only sandbox içinde çalışır. `MODE=assist` düzenlemeye izin verir ama her adım yine onay ister.
+`MODE=assist` (varsayılan) onaylı düzeltme modudur: ajan teşhis eder, düzeltmeyi açıklar ve sen onaylarsan aynı oturumda kendisi uygular. Her komut ve dosya değişikliği onay ister; root gereken komutlar `pkexec` ile çalışır, yani KDE/GNOME parola penceresinde ayrıca onaylarsın. Değiştirdiği dosyaların yedeğini alır. Geri dönüşü olmayan işlemler her modda kesin yasaktır: `sudo`, disk ve bölüm araçları (`dd`, `mkfs`, `wipefs`, `parted`…), kök ya da ev dizinini silmek, yeniden başlatma ve kapatma, `git push/commit/reset`.
+
+`MODE=readonly` yalnızca teşhis içindir: dosya düzenleme, paket işlemleri ve yorumlayıcılar da yasaktır, Codex salt okunur dosya sisteminde açılır. `rm`, `mkdir`, `systemctl --user start` gibi komutlar onayla çalışır, böylece teşhisi doğrulayan küçük testler yapılabilir.
 
 Ajana giden bağlamda IP ve MAC adresleri, makine adı, Machine ID, e-posta adresleri ve token'lar maskelenir. Aynı değer hep aynı etiketi alır (`<IP-1>`), böylece ajan ilişkileri yine kurabilir. Ağ maskelemesini kapatmak için yapılandırmaya `REDACT_NET=0` ekleyin.
 

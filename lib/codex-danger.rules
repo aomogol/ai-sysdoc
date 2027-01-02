@@ -1,0 +1,11 @@
+# ai-sysdoc: her modda yasak, geri dönüşü olmayan ya da sistemi bozabilecek komutlar.
+# Codex bunları hiç çalıştırmaz (onay da istenmez). Diğer her şey onayla çalışır.
+prefix_rule(pattern=[["sudo", "su", "doas", "run0"]], decision="forbidden", justification="ai-sysdoc: root gerekiyorsa pkexec kullan (kullanıcı grafik onay verir)")
+prefix_rule(pattern=[["dd", "mkfs", "mkfs.ext4", "mkfs.btrfs", "mkfs.xfs", "mkfs.vfat", "mkswap", "wipefs", "fdisk", "sfdisk", "cfdisk", "gdisk", "sgdisk", "parted", "shred", "blkdiscard", "cryptsetup"]], decision="forbidden", justification="ai-sysdoc: disk ve bölüm işlemleri yasak")
+prefix_rule(pattern=["pkexec", ["dd", "mkfs", "wipefs", "fdisk", "sfdisk", "gdisk", "sgdisk", "parted", "shred", "blkdiscard", "cryptsetup", "rm", "chmod", "chown", "bash", "sh", "su"]], decision="forbidden", justification="ai-sysdoc: root ile bu komut yasak")
+prefix_rule(pattern=["rm", ["-rf", "-fr", "-r", "-R", "--recursive"], ["/", "/*", "~", "~/", "/home", "/etc", "/usr", "/boot", "/var"]], decision="forbidden", justification="ai-sysdoc: kök ya da ev dizinini silmek yasak")
+prefix_rule(pattern=["rm", "--no-preserve-root"], decision="forbidden", justification="ai-sysdoc: yasak")
+prefix_rule(pattern=[["chmod", "chown", "chgrp"], ["-R", "--recursive"], ["/", "/*", "~", "/home", "/etc", "/usr"]], decision="forbidden", justification="ai-sysdoc: kök dizinde özyinelemeli izin değişikliği yasak")
+prefix_rule(pattern=[["shutdown", "reboot", "poweroff", "halt"]], decision="forbidden", justification="ai-sysdoc: yeniden başlatma/kapatma yasak, kullanıcıya öner")
+prefix_rule(pattern=["systemctl", ["reboot", "poweroff", "halt", "kexec", "isolate", "rescue", "emergency", "soft-reboot"]], decision="forbidden", justification="ai-sysdoc: yeniden başlatma/kapatma yasak, kullanıcıya öner")
+prefix_rule(pattern=["git", ["push", "commit", "reset", "clean", "filter-branch", "filter-repo"]], decision="forbidden", justification="ai-sysdoc: depo geçmişini değiştirmek yasak")

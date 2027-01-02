@@ -2,6 +2,9 @@
 Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: SemVer.
 
 ## [Unreleased]
+### Changed
+- 2027-01-02: Orta yol: varsayılan mod `assist` (onaylı düzeltme). Ajan teşhis eder, onaylanınca aynı oturumda uygular; root için `pkexec` kullanır, değiştirdiği dosyaları yedekler. Tehlikeli komutlar (`sudo`, disk araçları, kök/ev dizini silme, yeniden başlatma, `git push/commit/reset`) her modda yasak: Claude'da `--disallowedTools`, Codex'te `codex-danger.rules`. Readonly modda `rm`, `mkdir`, `systemctl start/stop/restart/enable` artık yasak değil, onay ister.
+
 ### Added
 - 2027-01-01: Olay geçmişi: ajan kapanınca teşhis özeti sorulur ve program/servis, sinyal/sonuç ve tarihle `history.tsv`'ye (600) maskelenerek yazılır. Aynı anahtar için son 3 kayıt sonraki olayda prompt'a eklenir. `ai-sysdoc history [--clear]`, `HISTORY=0`, `HISTORY_MAX` (300). Ajan yanıtı `ÖZET:` satırıyla biter.
 - 2027-01-01: Ajan profilleri: `~/.config/ai-sysdoc/agents/<ad>.conf` ile listede olmayan ajanlar tanımlanır (`CMD`, `ASSIST_CMD`, `READONLY=bwrap|none`, `WORKDIR`, `RW_PATHS`, `MASK_INTERPRETERS`; `{prompt}`, `{prompt_file}`, `{scratch}`). Dosya çalıştırılmaz, yalnızca okunur. Readonly modda profil ajanları bubblewrap ile salt okunur dosya sisteminde açılır. `ai-sysdoc agents` komutu, `doctor` profil doğrulaması, Gemini CLI ve Aider örnekleri.

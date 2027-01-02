@@ -2,7 +2,7 @@
 SKILL_HINT="sysdoc-diagnose skill'ini kullan."
 
 build_prompt() {
-  local ctx=$1 rule="Hiçbir değişikliği uygulamadan önce kullanıcıdan onay al."
+  local ctx=$1 rule="Önce teşhis et ve düzeltmeyi açıkla; kullanıcı onaylarsa aynı oturumda kendin uygula, kullanıcıya kopyala-yapıştır komutu verme. Root gereken komutları sudo yerine pkexec ile çalıştır (kullanıcı grafik pencerede onaylar). Değiştirdiğin her dosyanın önce bir yedeğini al (dosya.ai-sysdoc.bak). Disk, bölüm, yeniden başlatma ve git geçmişi işlemleri yasak; gerekirse kullanıcıya öner."
   [[ $MODE == readonly ]] && rule="SALT OKUNUR MOD: hiçbir dosyayı değiştirme, sadece teşhis ve öneri sun."
   printf '%s\nÇalışma klasörün: %s. Geçici dosyaları yalnızca bu klasöre yaz, $HOME altına dosya oluşturma.\nAşağıdaki Linux hata bağlamını incele, kök nedeni bul, çözüm öner ve gerekiyorsa upstream bug raporu taslağı hazırla. %s\nYanıtının en sonuna tek satır yaz: "ÖZET: <kök neden> - <çözüm>" (kişisel veri ve dosya yolu içermesin).\n\n%s\n' "$SKILL_HINT" "${SCRATCH:-$WORK_DIR}" "$rule" "$ctx"
 }
@@ -67,15 +67,37 @@ CLAUDE_RO_ALLOW=(Read Grep Glob WebSearch WebFetch
   "Bash(coredumpctl info:*)" "Bash(coredumpctl list:*)" "Bash(journalctl:*)" "Bash(systemctl status:*)"
   "Bash(systemctl --user status:*)" "Bash(pacman -Q:*)" "Bash(dpkg -S:*)" "Bash(dpkg -l:*)"
   "Bash(rpm -q:*)" "Bash(uname:*)" "Bash(ldd:*)" "Bash(file:*)" "Bash(readelf:*)" "Bash(objdump:*)")
-CLAUDE_RO_DENY=(Edit Write NotebookEdit "Bash(sudo:*)"
-  "Bash(git -C:*)" "Bash(git --git-dir:*)" "Bash(git -c:*)" "Bash(git commit:*)" "Bash(git push:*)" "Bash(git merge:*)" "Bash(git rebase:*)" "Bash(git reset:*)"
-  "Bash(git cherry-pick:*)" "Bash(git am:*)" "Bash(git apply:*)" "Bash(git tag:*)" "Bash(git checkout:*)"
-  "Bash(git switch:*)" "Bash(git restore:*)" "Bash(git stash:*)"
+# Her modda kesin yasak: geri dönüşü olmayan ya da sistemi bozabilecek komutlar.
+# Bunların dışındaki her komut ve düzenleme onay ister (--permission-mode manual).
+# Root gereken düzeltmeler pkexec ile çalışır: kullanıcı grafik parola penceresinde onaylar.
+# Not: Claude "Bash(x:*)" önek eşleşmesidir; "rm -rf /" gibi yollar önek olursa
+# "/home/..." da eşleşirdi, bu yüzden onlar tam eşleşme olarak yazıldı.
+CLAUDE_DANGER=("Bash(sudo:*)" "Bash(su:*)" "Bash(doas:*)" "Bash(run0:*)"
+  "Bash(dd:*)" "Bash(mkfs:*)" "Bash(mkfs.ext4:*)" "Bash(mkfs.btrfs:*)" "Bash(mkfs.xfs:*)" "Bash(mkfs.vfat:*)"
+  "Bash(mkswap:*)" "Bash(wipefs:*)" "Bash(fdisk:*)" "Bash(sfdisk:*)" "Bash(cfdisk:*)" "Bash(gdisk:*)" "Bash(sgdisk:*)"
+  "Bash(parted:*)" "Bash(shred:*)" "Bash(blkdiscard:*)" "Bash(cryptsetup:*)"
+  "Bash(pkexec dd:*)" "Bash(pkexec mkfs:*)" "Bash(pkexec wipefs:*)" "Bash(pkexec fdisk:*)" "Bash(pkexec parted:*)"
+  "Bash(pkexec shred:*)" "Bash(pkexec cryptsetup:*)" "Bash(pkexec rm:*)" "Bash(pkexec chmod:*)" "Bash(pkexec chown:*)"
+  "Bash(pkexec bash:*)" "Bash(pkexec sh:*)" "Bash(pkexec su:*)"
+  "Bash(rm -rf /)" "Bash(rm -rf /*)" "Bash(rm -rf ~)" "Bash(rm -rf ~/)" "Bash(rm -rf ~/*)" "Bash(rm -fr /)" "Bash(rm -fr ~)"
+  "Bash(rm -r /)" "Bash(rm -r ~)" "Bash(rm -rf /home)" "Bash(rm -rf /etc)" "Bash(rm -rf /usr)" "Bash(rm --no-preserve-root:*)"
+  "Bash(chmod -R 777 /)" "Bash(chown -R root /)"
+  "Bash(shutdown:*)" "Bash(reboot:*)" "Bash(poweroff:*)" "Bash(halt:*)"
+  "Bash(systemctl reboot:*)" "Bash(systemctl poweroff:*)" "Bash(systemctl halt:*)" "Bash(systemctl kexec:*)"
+  "Bash(systemctl isolate:*)" "Bash(systemctl rescue:*)" "Bash(systemctl emergency:*)" "Bash(systemctl soft-reboot:*)"
+  "Bash(git push:*)" "Bash(git commit:*)" "Bash(git reset:*)" "Bash(git clean:*)" "Bash(git filter-branch:*)"
+  "Bash(git filter-repo:*)" "Bash(git -C:*)" "Bash(git --git-dir:*)" "Bash(git -c:*)")
+# Salt okunur mod: yukarıdakilere ek olarak düzenleme, git yazma, yorumlayıcılar ve
+# paket işlemleri yasak. rm, mkdir, systemctl --user start gibi komutlar yasak değil,
+# onay ister: teşhisi doğrulayan küçük testler çalışabilsin.
+CLAUDE_RO_DENY=(Edit Write NotebookEdit "${CLAUDE_DANGER[@]}"
+  "Bash(git merge:*)" "Bash(git rebase:*)" "Bash(git cherry-pick:*)" "Bash(git am:*)" "Bash(git apply:*)"
+  "Bash(git tag:*)" "Bash(git checkout:*)" "Bash(git switch:*)" "Bash(git restore:*)" "Bash(git stash:*)"
   "Bash(python:*)" "Bash(python3:*)" "Bash(python2:*)" "Bash(perl:*)" "Bash(ruby:*)" "Bash(node:*)"
   "Bash(deno:*)" "Bash(bun:*)" "Bash(php:*)" "Bash(lua:*)" "Bash(env python:*)" "Bash(env python3:*)"
-  "Bash(/usr/bin/python:*)" "Bash(/usr/bin/python3:*)" "Bash(/usr/bin/perl:*)" "Bash(/usr/bin/node:*)" "Bash(rm:*)" "Bash(pacman -S:*)" "Bash(pacman -R:*)"
-  "Bash(pacman -U:*)" "Bash(apt:*)" "Bash(apt-get:*)" "Bash(dnf:*)" "Bash(systemctl start:*)" "Bash(systemctl stop:*)"
-  "Bash(systemctl restart:*)" "Bash(systemctl enable:*)" "Bash(systemctl disable:*)")
+  "Bash(/usr/bin/python:*)" "Bash(/usr/bin/python3:*)" "Bash(/usr/bin/perl:*)" "Bash(/usr/bin/node:*)"
+  "Bash(pacman -S:*)" "Bash(pacman -R:*)" "Bash(pacman -U:*)" "Bash(pkexec pacman:*)"
+  "Bash(apt:*)" "Bash(apt-get:*)" "Bash(dnf:*)" "Bash(pkexec apt:*)" "Bash(pkexec apt-get:*)" "Bash(pkexec dnf:*)")
 
 # auto ve bypassPermissions modlarını kilitler. Bu anahtarlar "kilit" türündedir:
 # hangi kaynaktan gelirse gelsin en sıkı değer uygulanır, kullanıcı/proje ayarı
@@ -103,6 +125,8 @@ ro_masked_bins() {
 prepare_codex_rules() { # $1 = olay klasörü
   mkdir -p "$1/.codex-rules" || return 1
   cp -f "$HOME/.codex/rules/"*.rules "$1/.codex-rules/" 2>/dev/null
+  cp -f "$LIB_DIR/codex-danger.rules" "$1/.codex-rules/zz-ai-sysdoc-danger.rules" || return 1
+  [[ $MODE == readonly ]] || return 0
   cp -f "$LIB_DIR/codex-readonly.rules" "$1/.codex-rules/zz-ai-sysdoc-readonly.rules"
 }
 
@@ -202,8 +226,11 @@ agent_command() {
         fi
         printf '%s' ' -- "$p"'
       else
+        # onaylı düzeltme: her adım onay ister, yalnızca tehlikeli komutlar yasak
         printf '%s' 'claude --permission-mode manual --add-dir "$scratch"'
         printf ' --settings %q' "$CLAUDE_LOCK_SETTINGS"
+        printf ' --allowedTools'; printf ' %q' "${CLAUDE_RO_ALLOW[@]}"
+        printf ' --disallowedTools'; printf ' %q' "${CLAUDE_DANGER[@]}"
         printf '%s' ' -- "$p"'
       fi ;;
     codex)
@@ -213,7 +240,15 @@ agent_command() {
       # ~/.codex yazılabilir kalır. --no-daemon şart: yoksa arayüz bwrap dışındaki
       # ortak app-server'a (/tmp/codex-daemon-*) bağlanır ve komutlar kilit dışında çalışır.
       if ((ro)); then codex_ro_prefix; printf '%s' 'codex --no-daemon --sandbox read-only --ask-for-approval on-request -C "$scratch" "$p"'
-      else printf '%s' 'codex --sandbox workspace-write --ask-for-approval on-request -C "$scratch" "$p"'; fi ;;
+      # Onaylı düzeltme: Codex'in workspace-write korumasıyla; olay klasörü dışına yazmak
+      # ve ağ onay ister. Tehlikeli komut kuralları bwrap ile yalnızca ~/.codex/rules
+      # üstüne bağlanır (dosya sistemi yazılabilir kalır). bwrap yoksa kurallar olmadan açılır.
+      else
+        if command -v bwrap >/dev/null; then
+          printf '%s' 'bwrap --bind / / --dev /dev --proc /proc --ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules" --die-with-parent --new-session '
+        fi
+        printf '%s' 'codex --no-daemon --sandbox workspace-write --ask-for-approval on-request -C "$scratch" "$p"'
+      fi ;;
     opencode)
       # opencode izinleri yapılandırma ile verilir: düzenleme ve kabuk her zaman onay ister
       if ((ro)); then printf '%s' 'OPENCODE_CONFIG_CONTENT='\''{"permission":{"edit":"deny","bash":"ask","webfetch":"allow"}}'\'' opencode run "$p"'
@@ -240,7 +275,7 @@ run_agent() {
   fi
   SCRATCH=$(prepare_workdir); cd "$WORK_DIR" || return 1
   [[ $AGENT == claude ]] && reset_claude_local_settings
-  if [[ $AGENT == codex && $MODE == readonly ]]; then
+  if [[ $AGENT == codex ]]; then
     prepare_codex_rules "$SCRATCH" || { echo "Codex kural dosyası kurulamadı" >&2; return 1; }
   fi
   local f; f=$(mktemp --suffix=.md /tmp/ai-sysdoc.XXXXXX)

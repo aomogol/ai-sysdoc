@@ -13,7 +13,7 @@ INVOKE=$0; [[ $INVOKE == /* ]] || INVOKE=$(command -v -- "$0" 2>/dev/null || ech
 # Paket kurulumunda (/usr) gizlenecek bir şey yoktur.
 APP_ROOT=$(cd "$LIB_DIR/.." 2>/dev/null && pwd -P); [[ $APP_ROOT == /usr || $APP_ROOT == /usr/* || $APP_ROOT == / ]] && APP_ROOT=
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ai-sysdoc/config"
-AGENT="claude"; TERMINAL="auto"; MODE="readonly"
+AGENT="claude"; TERMINAL="auto"; MODE="assist"
 # shellcheck disable=SC1090
 [[ -f $CONFIG ]] && source "$CONFIG"
 # shellcheck source=lib/context.sh
