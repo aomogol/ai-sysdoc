@@ -3,7 +3,7 @@
 # Bu sürümlerle elle test edildi (gerçek yazma denemesi engellendi). Daha yeni sürümde bayraklar
 # yerindeyse yalnızca bilgi verilir; bayrak eksikse salt okunur mod güvenli sayılmaz.
 TESTED_CLAUDE="2.1.358"
-TESTED_CODEX="0.170.0"
+TESTED_CODEX="0.179.0"
 
 _c() { [[ -t 1 ]] && printf '\e[%sm%s\e[0m' "$1" "$2" || printf '%s' "$2"; }
 _ok()   { printf '  %s %s\n' "$(_c 32 OK)"   "$*"; }

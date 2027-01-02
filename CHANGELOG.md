@@ -5,6 +5,7 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme: S
 
 ## [0.2.0] - 2027-01-02
 ### Added
+- 2027-01-02: `doctor` test edilen Codex sürümü 0.179.0 (önceki 0.170.0).
 - 2027-01-01: Olay geçmişi: ajan kapanınca teşhis özeti sorulur ve program/servis, sinyal/sonuç ve tarihle `history.tsv`'ye (600) maskelenerek yazılır. Aynı anahtar için son 3 kayıt sonraki olayda prompt'a eklenir. `ai-sysdoc history [--clear]`, `HISTORY=0`, `HISTORY_MAX` (300). Ajan yanıtı `ÖZET:` satırıyla biter.
 - 2027-01-01: Ajan profilleri: `~/.config/ai-sysdoc/agents/<ad>.conf` ile listede olmayan ajanlar tanımlanır (`CMD`, `ASSIST_CMD`, `READONLY=bwrap|none`, `WORKDIR`, `RW_PATHS`, `MASK_INTERPRETERS`; `{prompt}`, `{prompt_file}`, `{scratch}`). Dosya çalıştırılmaz, yalnızca okunur. Readonly modda profil ajanları bubblewrap ile salt okunur dosya sisteminde açılır. `ai-sysdoc agents` komutu, `doctor` profil doğrulaması, Gemini CLI ve Aider örnekleri.
 - 2027-01-01: `ai-sysdoc paths`: ayar, ajan çalışma klasörü, olay klasörü, geçici dosyalar, ajan geçmişi ve önbellek yollarını gösterir. Claude'un "bir daha sorma" onayları (`work/.claude/settings.local.json`) her açılıştan önce silinir; salt okunur kısıtlar olaydan olaya gevşemez. Eski bayrak önbellekleri temizlenir.
