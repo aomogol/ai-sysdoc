@@ -5,6 +5,8 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); X=$(mktemp -d); trap 'rm -rf "$X"' EXIT; fail=0
 ok() { if eval "$2"; then echo "OK   $1"; else echo "FAIL $1"; fail=1; fi; }
 mkdir "$X/old" "$X/new"
+# Claude readonly sandbox'ı bwrap ve socat ister; CI'da yoklar, sahteleri konur
+for b in bwrap socat; do printf '#!/bin/sh\nexit 0\n' >"$X/new/$b"; chmod +x "$X/new/$b"; done
 # Eski/bozuk claude: --permission-mode yok
 printf '#!/bin/sh\ncase "$1" in --version) echo "1.0.0 (Claude Code)";; --help) echo "  --add-dir";; *) touch "%s/LAUNCHED";; esac\n' "$X" >"$X/old/claude"
 # Uygun claude: tüm bayraklar var
