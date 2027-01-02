@@ -43,7 +43,7 @@ agent_missing_flags() {
       command -v bwrap >/dev/null || echo "bwrap (bubblewrap paketi)"
       grep -q -- '--no-daemon' <<<"$h" || echo "--no-daemon"
       grep -q -- '--sandbox' <<<"$h" || echo "--sandbox"
-      grep -q 'read-only' <<<"$h" || echo "--sandbox read-only"
+      grep -q 'workspace-write' <<<"$h" || echo "--sandbox workspace-write"
       grep -q -- '--ask-for-approval' <<<"$h" || echo "--ask-for-approval"
       grep -q 'on-request' <<<"$h" || echo "--ask-for-approval on-request"
       grep -qE -- '-C, --cd' <<<"$h" || echo "-C/--cd" ;;

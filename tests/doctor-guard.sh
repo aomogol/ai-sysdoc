@@ -26,7 +26,7 @@ rm -f "$X/LAUNCHED"; run "$X/old" assist
 ok "assist modunda bayrak kontrolü engel değil" '[[ -e $X/LAUNCHED ]]'
 # Codex salt okunur komutu bwrap ile sarılı olmalı
 cmd=$(cd "$ROOT" && MODE=readonly AGENT=codex bash -c 'source lib/agent.sh; agent_command')
-ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == *"bwrap --ro-bind / / "* && $cmd == *"codex --no-daemon --sandbox read-only"* ]]'
+ok "codex salt okunur komutu bwrap ile başlıyor" '[[ $cmd == *"bwrap --ro-bind / / "* && $cmd == *"codex --no-daemon --sandbox workspace-write"* ]]'
 acmd=$(cd "$ROOT" && MODE=assist AGENT=codex bash -c 'source lib/agent.sh; agent_command')
 ok "codex assist komutu salt okunur bwrap kullanmıyor" '[[ $acmd != *"--ro-bind / /"* ]]'
 want='--ro-bind "$scratch/.codex-rules" "$HOME/.codex/rules"'

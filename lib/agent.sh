@@ -257,7 +257,9 @@ agent_command() {
       # oturum içinde "full access"e geçilse bile yalnızca olay klasörü ve
       # ~/.codex yazılabilir kalır. --no-daemon şart: yoksa arayüz bwrap dışındaki
       # ortak app-server'a (/tmp/codex-daemon-*) bağlanır ve komutlar kilit dışında çalışır.
-      if ((ro)); then codex_ro_prefix; printf '%s' 'codex --no-daemon --sandbox read-only --ask-for-approval on-request -C "$scratch" "$p"'
+      # Salt okunur güvence bubblewrap'ta: Codex'in kendi read-only sandbox'ı olay
+      # klasörünü de kapattığı için workspace-write kullanılır (yalnızca -C klasörü yazılabilir).
+      if ((ro)); then codex_ro_prefix; printf '%s' 'codex --no-daemon --sandbox workspace-write --ask-for-approval on-request -C "$scratch" "$p"'
       # Onaylı düzeltme: Codex'in workspace-write korumasıyla; olay klasörü dışına yazmak
       # ve ağ onay ister. Tehlikeli komut kuralları bwrap ile yalnızca ~/.codex/rules
       # üstüne bağlanır (dosya sistemi yazılabilir kalır). bwrap yoksa kurallar olmadan açılır.
