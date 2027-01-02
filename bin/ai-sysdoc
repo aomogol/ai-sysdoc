@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ai-sysdoc - AI destekli Linux hata teşhisi
 set -euo pipefail
-VERSION="0.1.0"
+VERSION="0.2.0"
 SELF="$(readlink -f "$0")"
 LIB_DIR="${AI_SYSDOC_LIB:-$(dirname "$SELF")/../lib}"
 # Alt süreçler çözülmemiş yolla başlatılır (~/.local/bin/ai-sysdoc); böylece
